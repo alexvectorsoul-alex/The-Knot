@@ -16,9 +16,6 @@ export default defineConfig(({ mode }) => ({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      devOptions: {
-    enabled: true // <-- ADD THIS LINE
-  },
       manifest: {
         name: "The Knot",
         short_name: "The Knot",
@@ -77,7 +74,7 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/[a-z]\.tile\.openstreetmap\.org\/.*/i,
+            urlPattern: /^https:\/\/[a-z]\.basemaps\.cartocdn\.com\/.*/i,
             handler: "CacheFirst",
             options: {
               cacheName: "map-tiles",

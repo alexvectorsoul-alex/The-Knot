@@ -7,10 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Shield, LogIn, UserPlus, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function Auth() {
   const { isAuthenticated, loading, signIn, signUp } = useAuth();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -30,7 +31,15 @@ export default function Auth() {
     e.preventDefault();
     setSubmitting(true);
 
-    if (mode === "signin") {
+    if (mode === "forgot") {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      // Same message either way, so the form can't be used to discover which emails have accounts
+      if (error) console.error(error);
+      toast({ title: "Check your email", description: "If an account exists for that address, we've sent a link to reset your password." });
+      setMode("signin");
+    } else if (mode === "signin") {
       const { error } = await signIn(email, password);
       if (error) {
         toast({ title: "Access denied", description: "Invalid Credentials.", variant: "destructive" });
@@ -40,7 +49,7 @@ export default function Auth() {
       if (error) {
         toast({ title: "Error registering", description: error.message, variant: "destructive" });
       } else {
-        toast({ title: "Account Created", description: "Now you can join or create a Knot!" });
+        toast({ title: "Account created", description: "Check your email to confirm your account, then log in to create or join a Knot." });
       }
     }
 
@@ -50,12 +59,12 @@ export default function Auth() {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
       
-      <img className="max-w-52" src="/LOGO.png" />
+      <img className="max-w-52" src="/LOGO.png" alt="The Knot" />
 
       <Card className="w-full max-w-sm tactical-border">
         <CardHeader className="pb-4">
           <CardTitle className="text-center text-lg">
-            {mode === "signin" ? "LOG IN" : "CREATE ACCOUNT"}
+            {mode === "signin" ? "LOG IN" : mode === "signup" ? "CREATE ACCOUNT" : "RESET PASSWORD"}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -68,10 +77,12 @@ export default function Auth() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="operator@Theknot.net"
+                autoComplete="email"
                 required
                 className="bg-secondary border-border"
               />
             </div>
+            {mode !== "forgot" && (
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <Input
@@ -81,12 +92,16 @@ export default function Auth() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
-                minLength={6}
+                minLength={mode === "signup" ? 8 : 6}
+                autoComplete={mode === "signup" ? "new-password" : "current-password"}
                 className="bg-secondary border-border"
               />
             </div>
+            )}
             <Button type="submit" className="w-full text-black font-bold" size="lg" disabled={submitting}>
-              {mode === "signin" ? (
+              {mode === "forgot" ? (
+                <>SEND RESET LINK</>
+              ) : mode === "signin" ? (
                 <><LogIn className="h-5 w-5 mr-2" /> LOG IN</>
               ) : (
                 <><UserPlus className="h-5 w-5 mr-2" /> CREATE ACCOUNT</>
@@ -94,9 +109,17 @@ export default function Auth() {
             </Button>
           </form>
 
+          {mode === "signin" && (
+            <button type="button" onClick={() => setMode("forgot")}
+              className="w-full text-center text-xs text-muted-foreground hover:text-primary transition-colors mt-4">
+              Forgot your password?
+            </button>
+          )}
+
           <button
+            type="button"
             onClick={() => setMode(mode === "signin" ? "signup" : "signin")} className="w-full text-center text-xs text-muted-foreground hover:text-primary transition-colors mt-4">
-            {mode === "signin" ? "Got no account? Register" : "Already got an account? Log In"}
+            {mode === "signin" ? "Got no account? Register" : "Back to log in"}
           </button>
 
         </CardContent>

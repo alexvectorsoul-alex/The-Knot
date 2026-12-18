@@ -7,7 +7,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 function isIOS() {
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) && !("MSStream" in window);
 }
 
 function isSafari() {
@@ -16,7 +16,7 @@ function isSafari() {
 }
 
 function isStandalone() {
-  return window.matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true;
+  return window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
 
 export function useInstallPrompt() {

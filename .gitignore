@@ -25,3 +25,8 @@ dist-ssr
 
 .env
 .envcopy
+# Generated / local
+dev-dist
+supabase/.temp
+.env.*
+!.env.example

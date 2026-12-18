@@ -50,7 +50,9 @@ function loadManifest(): Record<string, string[]> {
   try {
     const stored = localStorage.getItem(MANIFEST_KEY);
     if (stored) return JSON.parse(stored);
-  } catch {}
+  } catch {
+    // corrupted manifest: start fresh
+  }
   return {};
 }
 

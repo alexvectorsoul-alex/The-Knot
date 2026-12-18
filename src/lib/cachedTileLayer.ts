@@ -5,7 +5,7 @@ const CACHE_NAME = "offline-map-tiles";
 export const CachedTileLayer = L.TileLayer.extend({
   createTile(coords: L.Coords, done: (error: Error | null, tile: HTMLElement) => void) {
     const tile = document.createElement("img");
-    const url = (this as any).getTileUrl(coords);
+    const url = (this as L.TileLayer).getTileUrl(coords);
 
     tile.alt = "";
     tile.setAttribute("role", "presentation");
@@ -43,6 +43,6 @@ export const CachedTileLayer = L.TileLayer.extend({
   },
 });
 
-export function cachedTileLayer(url: string, options?: L.TileLayerOptions) {
-  return new (CachedTileLayer as any)(url, options);
+export function cachedTileLayer(url: string, options?: L.TileLayerOptions): L.TileLayer {
+  return new (CachedTileLayer as unknown as new (u: string, o?: L.TileLayerOptions) => L.TileLayer)(url, options);
 }

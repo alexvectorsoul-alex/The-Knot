@@ -2,7 +2,9 @@
 // Supabase's own expiry/refresh logic. Only used as a fallback when we're
 // offline and the normal getSession() call fails or returns null because
 // a token refresh couldn't reach the network.
-export function readRawPersistedSession(): { user: any } | null {
+import type { User } from "@supabase/supabase-js";
+
+export function readRawPersistedSession(): { user: User } | null {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);

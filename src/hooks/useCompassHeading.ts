@@ -13,8 +13,12 @@ interface CompassState {
   error: string | null;
 }
 
+type IOSOrientationEvent = typeof DeviceOrientationEvent & {
+  requestPermission?: () => Promise<"granted" | "denied">;
+};
+
 function isIOSPermissionAPI(): boolean {
-  return typeof (DeviceOrientationEvent as any)?.requestPermission === "function";
+  return typeof (DeviceOrientationEvent as IOSOrientationEvent)?.requestPermission === "function";
 }
 
 function loadOffset(): number {
@@ -51,7 +55,7 @@ export function useCompassHeading() {
   }, []);
 
   const handleOrientation = useCallback((event: DeviceOrientationEvent) => {
-    const iosHeading = (event as any).webkitCompassHeading;
+    const iosHeading = (event as DeviceOrientationEvent & { webkitCompassHeading?: number }).webkitCompassHeading;
     if (typeof iosHeading === "number") {
       setState((prev) => ({ ...prev, rawHeading: iosHeading, heading: applyOffset(iosHeading) }));
       return;
@@ -69,7 +73,7 @@ export function useCompassHeading() {
       return true;
     }
     try {
-      const result = await (DeviceOrientationEvent as any).requestPermission();
+      const result = await (DeviceOrientationEvent as IOSOrientationEvent).requestPermission!();
       const granted = result === "granted";
       setState((prev) => ({ ...prev, permissionGranted: granted, error: granted ? null : "Permission denied" }));
       return granted;

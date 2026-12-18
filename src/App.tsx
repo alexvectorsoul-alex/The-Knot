@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { AnimatePresence } from "framer-motion";
@@ -9,15 +10,17 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { LocalUserProvider, useLocalUser } from "@/hooks/useLocalUser";
 import Auth from "@/pages/Auth";
-import KnotSetup from "@/pages/KnotSetup";
-import Grupo from "@/pages/Grupo";
-import MapaPage from "@/pages/MapaPage";
-import Insumos from "@/pages/Insumos";
-import ActivityHistory from "@/pages/ActivityHistory";
-import Vault from "@/pages/Vault";
-import Config from "@/pages/Config";
-import NotFound from "@/pages/NotFound";
+const KnotSetup = lazy(() => import("@/pages/KnotSetup"));
+const Grupo = lazy(() => import("@/pages/Grupo"));
+const MapaPage = lazy(() => import("@/pages/MapaPage"));
+const Insumos = lazy(() => import("@/pages/Insumos"));
+const ActivityHistory = lazy(() => import("@/pages/ActivityHistory"));
+const Vault = lazy(() => import("@/pages/Vault"));
+const Config = lazy(() => import("@/pages/Config"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
 import { SyncProvider } from "@/hooks/useSyncQueue";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
 
 const queryClient = new QueryClient();
 
@@ -38,13 +41,23 @@ function Gate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function Loading() {
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="animate-pulse text-primary font-heading text-xl">THE_KNOT_</div>
+    </div>
+  );
+}
+
 function AnimatedRoutes() {
   const location = useLocation();
 
   return (
+    <Suspense fallback={<Loading />}>
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         <Route path="/auth" element={<PageTransition><Auth /></PageTransition>} />
+        <Route path="/reset-password" element={<PageTransition><ResetPassword /></PageTransition>} />
         <Route path="/setup" element={<PageTransition><KnotSetup /></PageTransition>} />
         <Route element={<Gate><AppLayout /></Gate>}>
           <Route path="/" element={<PageTransition><Grupo /></PageTransition>} />
@@ -57,10 +70,12 @@ function AnimatedRoutes() {
         <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
       </Routes>
     </AnimatePresence>
+    </Suspense>
   );
 }
 
 const App = () => (
+  <ErrorBoundary>
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
@@ -76,6 +91,7 @@ const App = () => (
       </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
+  </ErrorBoundary>
 );
 
 export default App;

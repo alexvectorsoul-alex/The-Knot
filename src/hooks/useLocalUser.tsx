@@ -40,7 +40,7 @@ const CACHED_MEMBER_KEY = "cached-member"; // same key used by useAuth.ts's cach
 
 // Patches the locally cached member record so the UI reflects an offline
 // change immediately, even though the write itself is queued for later.
-function patchCachedMember(changes: Record<string, any>) {
+function patchCachedMember(changes: Record<string, unknown>) {
   try {
     const raw = localStorage.getItem(CACHED_MEMBER_KEY);
     if (!raw) return;
@@ -61,7 +61,9 @@ export function LocalUserProvider({ children }: { children: ReactNode }) {
     try {
       const stored = localStorage.getItem(DEPENDENTS_KEY);
       if (stored) setDependents(JSON.parse(stored));
-    } catch {}
+    } catch {
+      // ignore corrupted local data
+    }
   }, []);
 
   const persistDependents = useCallback((deps: Dependent[]) => {

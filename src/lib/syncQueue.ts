@@ -15,6 +15,7 @@ export type QueuedActionType =
 export interface QueuedAction {
   id: string;
   type: QueuedActionType;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- payload shape depends on action type
   payload: any;
   createdAt: string;
 }
@@ -38,6 +39,7 @@ function saveQueue(queue: QueuedAction[]) {
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- see QueuedAction.payload
 export function enqueueAction(type: QueuedActionType, payload: any): QueuedAction {
   const action: QueuedAction = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
@@ -67,7 +69,8 @@ async function executeAction(action: QueuedAction, idMap: Record<string, string>
     case "update_status": {
       const { error } = await supabase
         .from("members")
-        .update({ status: p.status, last_check_in: new Date().toISOString() })
+        // Use when the action happened offline, not when it finally synced
+        .update({ status: p.status, last_check_in: action.createdAt })
         .eq("user_id", p.userId);
       if (error) throw error;
       return {};
@@ -79,9 +82,9 @@ async function executeAction(action: QueuedAction, idMap: Record<string, string>
         .update({
           latitude: p.lat,
           longitude: p.lng,
-          location_updated_at: new Date().toISOString(),
+          location_updated_at: action.createdAt,
           status: p.status,
-          last_check_in: new Date().toISOString(),
+          last_check_in: action.createdAt,
         })
         .eq("user_id", p.userId);
       if (error) throw error;
