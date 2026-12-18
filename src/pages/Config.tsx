@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { User, LogOut, Copy, Check, DoorOpen, Trash2 } from "lucide-react";
+import { User, LogOut, Copy, Check, DoorOpen, Trash2, MapPinOff, Shield, UserX } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { InstallAppCard } from "@/components/ui/InstallAppCard";
 
 export default function Config() {
-  const { user, updateName, leaveKnot, deleteKnot } = useLocalUser();
+  const { user, updateName, leaveKnot, deleteKnot, stopSharingLocation, deleteAccount } = useLocalUser();
   const { user: authUser, signOut } = useAuth();
   const { toast } = useToast();
 
@@ -26,6 +27,29 @@ export default function Config() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteConfirmInput, setDeleteConfirmInput] = useState("");
   const [deleting, setDeleting] = useState(false);
+
+  const [stoppingLocation, setStoppingLocation] = useState(false);
+  const [accountDialogOpen, setAccountDialogOpen] = useState(false);
+  const [accountConfirmInput, setAccountConfirmInput] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
+
+  const handleStopSharing = async () => {
+    setStoppingLocation(true);
+    const { error } = await stopSharingLocation();
+    setStoppingLocation(false);
+    toast(error
+      ? { title: "Couldn't remove your location", description: "Check your connection and try again.", variant: "destructive" }
+      : { title: "Location removed", description: "Your Knot no longer sees where you are. It's shared again only when you check in." });
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeletingAccount(true);
+    const { error } = await deleteAccount();
+    if (error) {
+      setDeletingAccount(false);
+      toast({ title: "Couldn't delete your account", description: "Check your connection and try again.", variant: "destructive" });
+    }
+  };
 
   useEffect(() => {
     if (!user?.knotId) return;
@@ -190,9 +214,57 @@ export default function Config() {
           </Dialog>
         )}
 
+        {/* Privacy */}
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-xs text-muted-foreground">Privacy</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <Button variant="outline" className="w-full justify-start" onClick={handleStopSharing} disabled={stoppingLocation}>
+              <MapPinOff className="h-4 w-4 mr-2" /> {stoppingLocation ? "Removing..." : "Stop sharing my location"}
+            </Button>
+            <Button variant="outline" className="w-full justify-start" asChild>
+              <Link to="/privacy"><Shield className="h-4 w-4 mr-2" /> Privacy Policy</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
         <Button variant="outline" className="w-full border-0 text-warning" onClick={signOut}>
           <LogOut className="h-4 w-4 mr-2" /> SIGN OUT
         </Button>
+
+        {/* Delete account (GDPR right to erasure) */}
+        <Dialog open={accountDialogOpen} onOpenChange={(open) => { setAccountDialogOpen(open); if (!open) setAccountConfirmInput(""); }}>
+          <DialogTrigger asChild>
+            <Button variant="ghost" className="w-full text-critical/80 text-xs">
+              <UserX className="h-4 w-4 mr-2" /> Delete account
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-sm">
+            <DialogHeader>
+              <DialogTitle>Delete your account permanently?</DialogTitle>
+            </DialogHeader>
+            <p className="text-sm text-muted-foreground">
+              This deletes your account, your profile, your last shared location and status, and the supplies you added.
+              {isCreator ? " Your Knot will pass to its longest-standing member, or be deleted if you're its only member." : ""}
+              {" "}Your name stays in your Knot's past activity. This cannot be undone.
+            </p>
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground">
+                Type <span className="font-mono font-bold text-foreground">DELETE</span> to confirm.
+              </p>
+              <Input value={accountConfirmInput} onChange={(e) => setAccountConfirmInput(e.target.value.toUpperCase())}
+                placeholder="DELETE" className="bg-secondary font-mono tracking-widest" />
+            </div>
+            <DialogFooter className="gap-2 sm:gap-2">
+              <Button variant="outline" className="flex-1" onClick={() => setAccountDialogOpen(false)}>Cancel</Button>
+              <Button variant="destructive" className="flex-1" onClick={handleDeleteAccount}
+                disabled={deletingAccount || accountConfirmInput !== "DELETE"}>
+                {deletingAccount ? "Deleting..." : "Delete account"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
 
       </div>

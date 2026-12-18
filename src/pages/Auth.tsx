@@ -8,12 +8,15 @@ import { Label } from "@/components/ui/label";
 import { Shield, LogIn, UserPlus, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { Link } from "react-router-dom";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function Auth() {
   const { isAuthenticated, loading, signIn, signUp } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const { toast } = useToast();
 
@@ -98,7 +101,21 @@ export default function Auth() {
               />
             </div>
             )}
-            <Button type="submit" className="w-full text-black font-bold" size="lg" disabled={submitting}>
+
+            {mode === "signup" && (
+              <div className="flex items-start gap-3 pt-1">
+                <Checkbox id="accept-privacy" checked={acceptedPrivacy}
+                  onCheckedChange={(v) => setAcceptedPrivacy(v === true)} className="mt-0.5" />
+                <Label htmlFor="accept-privacy" className="text-xs font-normal leading-relaxed text-muted-foreground">
+                  I have read and accept the{" "}
+                  <Link to="/privacy" className="text-primary underline">Privacy Policy</Link>, including
+                  sharing my location with my Knot when I check in.
+                </Label>
+              </div>
+            )}
+
+            <Button type="submit" className="w-full text-black font-bold" size="lg"
+              disabled={submitting || (mode === "signup" && !acceptedPrivacy)}>
               {mode === "forgot" ? (
                 <>SEND RESET LINK</>
               ) : mode === "signin" ? (
@@ -122,6 +139,9 @@ export default function Auth() {
             {mode === "signin" ? "Got no account? Register" : "Back to log in"}
           </button>
 
+          <Link to="/privacy" className="block w-full text-center text-[11px] text-muted-foreground/70 hover:text-primary mt-4">
+            Privacy Policy
+          </Link>
         </CardContent>
       </Card>
     </div>

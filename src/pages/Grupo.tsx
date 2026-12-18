@@ -19,7 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import MemberDetailSheet from "@/components/MemberDetailSheet";
 
 export default function Grupo() {
-  const { user, addDependent, removeDependent, shareLocation } = useLocalUser();
+  const { user, addDependent, removeDependent, shareLocation, updateStatus } = useLocalUser();
   const { user: authUser } = useAuth();
   const { toast } = useToast();
   const { roster } = useMembers();
@@ -66,8 +66,9 @@ export default function Grupo() {
           toast({ title: "Couldn't update status", description: error.message, variant: "destructive" });
         }
       },
-      async (err) => {
-        const { error } = await shareLocation(0, 0, status).catch(() => ({ error: err }));
+      async () => {
+        // No permission or no fix: send the status alone, never a fake 0,0 location
+        await updateStatus(status);
         setUpdatingStatus(false);
         toast({ title: "Status updated without location", description: "Location access was denied or unavailable." });
       },

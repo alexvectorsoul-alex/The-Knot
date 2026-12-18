@@ -21,6 +21,7 @@ const NotFound = lazy(() => import("@/pages/NotFound"));
 import { SyncProvider } from "@/hooks/useSyncQueue";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
+const Privacy = lazy(() => import("@/pages/Privacy"));
 
 const queryClient = new QueryClient();
 
@@ -58,6 +59,7 @@ function AnimatedRoutes() {
       <Routes location={location} key={location.pathname}>
         <Route path="/auth" element={<PageTransition><Auth /></PageTransition>} />
         <Route path="/reset-password" element={<PageTransition><ResetPassword /></PageTransition>} />
+        <Route path="/privacy" element={<PageTransition><Privacy /></PageTransition>} />
         <Route path="/setup" element={<PageTransition><KnotSetup /></PageTransition>} />
         <Route element={<Gate><AppLayout /></Gate>}>
           <Route path="/" element={<PageTransition><Grupo /></PageTransition>} />

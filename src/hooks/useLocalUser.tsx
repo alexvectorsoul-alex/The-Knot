@@ -33,6 +33,8 @@ interface LocalUserContextType {
   shareLocation: (lat: number, lng: number, status: StatusType) => Promise<{ error: Error | null }>;
   leaveKnot: () => Promise<{ error: Error | null }>;
   deleteKnot: () => Promise<{ error: Error | null }>;
+  stopSharingLocation: () => Promise<{ error: Error | null }>;
+  deleteAccount: () => Promise<{ error: Error | null }>;
 }
 
 const DEPENDENTS_KEY = "aegis-dependents"; // temporary, local-only until backed by Supabase
@@ -190,6 +192,38 @@ export function LocalUserProvider({ children }: { children: ReactNode }) {
     }
   }, [authUser, refetchMember]);
 
+  // Removes the last shared location from the server (privacy policy, section 3)
+  const stopSharingLocation = useCallback(async () => {
+    if (!authUser) return { error: new Error("Not authenticated") };
+    const { error } = await supabase
+      .from("members")
+      .update({ latitude: null, longitude: null, location_updated_at: null })
+      .eq("user_id", authUser.id);
+    if (error) return { error: error as Error };
+    patchCachedMember({ latitude: null, longitude: null, location_updated_at: null });
+    await refetchMember();
+    return { error: null };
+  }, [authUser, refetchMember]);
+
+  // Deletes the account on the server, then wipes everything this app stored on the device
+  const deleteAccount = useCallback(async () => {
+    if (!authUser) return { error: new Error("Not authenticated") };
+    const { error } = await supabase.functions.invoke("delete-account", { method: "POST" });
+    if (error) return { error: error as Error };
+    try {
+      localStorage.clear();
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+    } catch {
+      // storage may be unavailable; the account is already gone
+    }
+    await supabase.auth.signOut({ scope: "local" });
+    window.location.replace("/auth");
+    return { error: null };
+  }, [authUser]);
+
   const addDependent = useCallback((dep: Omit<Dependent, "id">) => {
     persistDependents([...dependents, { ...dep, id: Date.now().toString() }]);
   }, [dependents, persistDependents]);
@@ -210,6 +244,8 @@ export function LocalUserProvider({ children }: { children: ReactNode }) {
       shareLocation,
       leaveKnot,
       deleteKnot,
+      stopSharingLocation,
+      deleteAccount,
       addDependent,
       removeDependent,
     }}>
