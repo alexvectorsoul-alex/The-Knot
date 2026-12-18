@@ -134,6 +134,6 @@ Questions, requests or complaints: [privacy@yourdomain.com], or by post to DBOND
 
 This Policy is governed by the laws of Mexico, without limiting the mandatory rights you have under the laws of your country of residence.
 
-**EU / UK representative:** [Name and address, if you offer the App in the EEA or UK without an establishment there.]
+**EU representative:** María Alejandra Maldonado (self-employed, Spain). Contact: [postal address or email for EU privacy requests].
 
 Last updated: December 18, 2026.
