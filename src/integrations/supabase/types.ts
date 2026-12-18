@@ -10,32 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.15"
-  }
-  graphql_public: {
-    Tables: {
-      [_ in never]: never
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
+    PostgrestVersion: "17.2"
   }
   public: {
     Tables: {
@@ -48,6 +23,7 @@ export type Database = {
           id: string
           knot_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_name: string
@@ -82,6 +58,7 @@ export type Database = {
           id: string
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string | null
@@ -109,6 +86,7 @@ export type Database = {
           longitude: number
           name: string
         }
+        ComputedFields: never
         Insert: {
           category: Database["public"]["Enums"]["marker_category"]
           created_at?: string | null
@@ -153,6 +131,7 @@ export type Database = {
           status: Database["public"]["Enums"]["status_type"] | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_initials?: string | null
           created_at?: string | null
@@ -201,6 +180,7 @@ export type Database = {
           unit: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           acquired?: boolean
           category: Database["public"]["Enums"]["supply_category"]
@@ -250,7 +230,8 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      generate_knot_code: { Args: never; Returns: string }
+      generate_knot_code: { Args: Record<PropertyKey, never>; Returns: string }
+      initials_of: { Args: { p_name: string }; Returns: string }
       join_knot: {
         Args: { p_code: string; p_display_name: string }
         Returns: {
@@ -272,8 +253,12 @@ export type Database = {
         Args: { p_id: string; p_total_delta: number }
         Returns: undefined
       }
-      my_knot_id: { Args: never; Returns: string }
-      my_knot_user_ids: { Args: never; Returns: string[] }
+      my_knot_id: { Args: Record<PropertyKey, never>; Returns: string }
+      my_knot_user_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      write_activity: {
+        Args: { p_action: string; p_knot_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       marker_category: "meeting" | "danger" | "resource" | "shelter"
@@ -410,9 +395,6 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {
       marker_category: ["meeting", "danger", "resource", "shelter"],
@@ -428,3 +410,4 @@ export const Constants = {
     },
   },
 } as const
+

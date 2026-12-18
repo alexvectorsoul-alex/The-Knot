@@ -38,4 +38,4 @@ Security headers (CSP, HSTS, etc.) and SPA routing are configured in `vercel.jso
 
 ## Database
 
-Production Supabase project: `qaiwajuyyywazxtwhcib`. Schema changes live in `supabase/migrations`.
+Production Supabase project: `rxbrjckfngnbwrjzhudo`. Schema changes live in `supabase/migrations`.
