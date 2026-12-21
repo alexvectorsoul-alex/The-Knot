@@ -46,7 +46,7 @@ export function buildReuniteMessage(
   const lines: string[] = [];
 
   if (alpha && beta) {
-    lines.push(`${who} will meet you at the Alpha and Beta meeting points.`, "");
+    lines.push(`${who} will meet you at the Alpha or Beta meeting point.`, "");
     lines.push(`Alpha point: ${mapsLink(alpha)}`);
     lines.push(`Beta point: ${mapsLink(beta)}`);
   } else {
@@ -57,7 +57,7 @@ export function buildReuniteMessage(
   }
   lines.push("", "Sent with The Knot");
 
-  const subject = `Reunite: ${who} will meet you at ${alpha && beta ? "Alpha and Beta" : alpha ? "Alpha" : "Beta"}`;
+  const subject = `Reunite: ${who} will meet you at ${alpha && beta ? "Alpha or Beta" : alpha ? "Alpha" : "Beta"}`;
   return { subject, body: lines.join("\n") };
 }
 

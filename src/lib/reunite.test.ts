@@ -19,8 +19,8 @@ describe("reunite", () => {
 
   it("writes the message in English with map links for both points", () => {
     const { subject, body } = buildReuniteMessage("Alex Maldonado", alpha, beta);
-    expect(subject).toBe("Reunite: Alex M. will meet you at Alpha and Beta");
-    expect(body).toContain("Alex M. will meet you at the Alpha and Beta meeting points.");
+    expect(subject).toBe("Reunite: Alex M. will meet you at Alpha or Beta");
+    expect(body).toContain("Alex M. will meet you at the Alpha or Beta meeting point.");
     expect(body).toContain("Alpha point: https://www.google.com/maps/search/?api=1&query=41.387400%2C2.168600");
     expect(body).toContain("Beta point: https://www.google.com/maps/search/?api=1&query=41.403600%2C2.174400");
   });
