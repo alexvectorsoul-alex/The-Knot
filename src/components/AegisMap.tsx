@@ -1,12 +1,12 @@
-import { useState, useEffect } from "react";
-import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from "react-leaflet";
+import { useState, useEffect, useCallback } from "react";
+import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { TILE_URL } from "@/lib/mapTiles";
+import { TILE_URL, TILE_ATTRIBUTION } from "@/lib/mapTiles";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
-import { X, Maximize2, MapPin, Trash2 } from "lucide-react";
+import { X, Maximize2, MapPin, Trash2, LocateFixed, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -89,12 +89,26 @@ function InvalidateOnMount() {
   return null;
 }
 
-function RecenterMap({ center }: { center: [number, number] }) {
+// Moves the map only when the target position (or the nonce) actually changes,
+// not on every re-render, so panning by hand isn't undone by realtime updates
+function RecenterMap({ center, nonce = 0 }: { center: [number, number]; nonce?: number }) {
   const map = useMap();
+  const [lat, lng] = center;
   useEffect(() => {
-    map.setView(center, map.getZoom());
-  }, [center, map]);
+    map.setView([lat, lng], map.getZoom());
+  }, [lat, lng, nonce, map]);
   return null;
+}
+
+// "You are here" dot for the device's own position (local only)
+function DeviceDot({ position }: { position: { lat: number; lng: number } }) {
+  return (
+    <CircleMarker
+      center={[position.lat, position.lng]}
+      radius={7}
+      pathOptions={{ color: "#ffffff", weight: 2, fillColor: "#FFF700", fillOpacity: 1 }}
+    />
+  );
 }
 
 // Listens for long-press (mobile) / right-click (desktop) on the map
@@ -123,6 +137,58 @@ export default function AegisMap({ heightClass = "h-48", focusPoint }: Props) {
   const [newName, setNewName] = useState("");
   const [newCategory, setNewCategory] = useState<MarkerCategory>("meeting");
   const [submitting, setSubmitting] = useState(false);
+
+  // Device position, used only on this phone to center the map. It is never
+  // sent to the server here; sharing with the Knot happens only on check-in.
+  const [deviceLocation, setDeviceLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [recenterNonce, setRecenterNonce] = useState(0);
+
+  const locate = useCallback((userAsked: boolean) => {
+    if (!navigator.geolocation) {
+      if (userAsked) toast({ title: "Location not available", description: "Your browser doesn't support it.", variant: "destructive" });
+      return;
+    }
+    setLocating(userAsked);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setDeviceLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setRecenterNonce((n) => n + 1);
+        setLocating(false);
+      },
+      (err) => {
+        setLocating(false);
+        if (userAsked) {
+          toast({
+            title: "Couldn't get your location",
+            description: err.code === err.PERMISSION_DENIED
+              ? "Location is blocked for this site. Allow it in your browser settings to center the map on you."
+              : "Try again in a moment, ideally with a clear view of the sky.",
+            variant: "destructive",
+          });
+        }
+      },
+      { enableHighAccuracy: userAsked, timeout: 10000, maximumAge: 5 * 60 * 1000 },
+    );
+  }, [toast]);
+
+  // If location is already allowed, center on the user right away without prompting.
+  // If it isn't, wait for the "locate me" button so the browser doesn't ask out of the blue.
+  useEffect(() => {
+    let cancelled = false;
+    if (!navigator.permissions?.query) return;
+    navigator.permissions
+      .query({ name: "geolocation" as PermissionName })
+      .then((status) => {
+        if (!cancelled && status.state === "granted") locate(false);
+      })
+      .catch(() => {
+        // Permissions API unavailable: just wait for the button
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [locate]);
 
   // Marker deletion confirmation
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
@@ -158,17 +224,21 @@ export default function AegisMap({ heightClass = "h-48", focusPoint }: Props) {
     if (focusPoint) {
       return [focusPoint.lat, focusPoint.lng];
     }
-    // Priority 2: your own shared location
+    // Priority 2: where this device is right now (kept on the phone)
+    if (deviceLocation) {
+      return [deviceLocation.lat, deviceLocation.lng];
+    }
+    // Priority 3: your last location shared with the Knot
     if (myLocation) {
       return [myLocation.lat, myLocation.lng];
     }
-    // Priority 3: average of existing map markers
+    // Priority 4: average of existing map markers
     if (markers.length > 0) {
       const avgLat = markers.reduce((s, m) => s + m.latitude, 0) / markers.length;
       const avgLng = markers.reduce((s, m) => s + m.longitude, 0) / markers.length;
       return [avgLat, avgLng];
     }
-    // Priority 4: fallback to Madrid
+    // Last resort, before anything is known: Madrid
     return [40.4168, -3.7038];
   };
 
@@ -197,9 +267,10 @@ export default function AegisMap({ heightClass = "h-48", focusPoint }: Props) {
       {/* Compact Preview */}
       <div onClick={() => setFullscreen(true)} className={cn("relative w-full rounded-lg overflow-hidden tactical-border cursor-pointer group", heightClass)}>
         <div className="pointer-events-none absolute inset-0 z-0">
-          <MapContainer center={getCenter()} zoom={13} scrollWheelZoom={false} dragging={false} doubleClickZoom={false} zoomControl={false} touchZoom={false} attributionControl={false} className="w-full h-full">
-            <RecenterMap center={getCenter()} />
-            <CachedMapTiles url={TILE_URL} />
+          <MapContainer center={getCenter()} zoom={13} scrollWheelZoom={false} dragging={false} doubleClickZoom={false} zoomControl={false} touchZoom={false} attributionControl={true} className="w-full h-full">
+            <RecenterMap center={getCenter()} nonce={recenterNonce} />
+            <CachedMapTiles url={TILE_URL} attribution={TILE_ATTRIBUTION} />
+            {deviceLocation && <DeviceDot position={deviceLocation} />}
 
             {markers.map((marker) => (
               <Marker key={marker.id} position={[marker.latitude, marker.longitude]} icon={poiIcon(marker.category)} />
@@ -235,9 +306,10 @@ export default function AegisMap({ heightClass = "h-48", focusPoint }: Props) {
           <div className="w-full h-full">
             <MapContainer center={getCenter()} zoom={focusPoint ? 16 : 13} scrollWheelZoom={true} dragging={true} doubleClickZoom={true} zoomControl={true} touchZoom={true} attributionControl={true} className="w-full h-full">
               <InvalidateOnMount />
-              <RecenterMap center={getCenter()} />
+              <RecenterMap center={getCenter()} nonce={recenterNonce} />
+              {deviceLocation && <DeviceDot position={deviceLocation} />}
               <LongPressListener onPick={(lat, lng) => setPendingPoint({ lat, lng })} />
-              <CachedMapTiles url={TILE_URL} />
+              <CachedMapTiles url={TILE_URL} attribution={TILE_ATTRIBUTION} />
 
               {markers.map((marker) => (
                 <Marker key={marker.id} position={[marker.latitude, marker.longitude]} icon={poiIcon(marker.category)}>
@@ -267,6 +339,17 @@ export default function AegisMap({ heightClass = "h-48", focusPoint }: Props) {
               )}
             </MapContainer>
           </div>
+
+          {!pendingPoint && (
+            <button
+              onClick={() => locate(true)}
+              disabled={locating}
+              aria-label="Center the map on my location"
+              className="absolute bottom-8 right-4 z-[1100] bg-card rounded-full p-3 shadow-lg text-primary border border-border disabled:opacity-70"
+            >
+              {locating ? <Loader2 className="h-5 w-5 animate-spin" /> : <LocateFixed className="h-5 w-5" />}
+            </button>
+          )}
 
           {pendingPoint && (
             <div className="absolute bottom-0 left-0 right-0 z-[1100] bg-card/60 backdrop-blur-lg p-4 space-y-3">

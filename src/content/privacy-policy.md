@@ -34,7 +34,7 @@ We collect only the data needed for the purposes in Section 4. We do not collect
 
 **Important: when location is enabled, The Knot collects your device's location and may share it with other users and service providers as described below. Location is always optional, and you can turn it off at any time.**
 
-**When we collect it.** We only access your location after you grant permission through your browser's permission prompt, and only when you tap a status button (OK, Need help or Critical) to check in with your Knot. We never collect location in the background or while the App is closed. If you deny permission, your status is sent without a location.
+**When we collect it.** We only access your location after you grant permission through your browser's permission prompt, and only when you tap a status button (OK, Need help or Critical) to check in with your Knot. We never collect location in the background or while the App is closed. If you deny permission, your status is sent without a location. The App can also read your location on your device to center the map on you, when you tap the locate button or if you have already allowed location; that position stays on your device and is not sent to us.
 
 **What we use it for.**
 

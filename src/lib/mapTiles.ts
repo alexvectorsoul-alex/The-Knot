@@ -8,3 +8,7 @@ export const TILE_URL =
   (CARTO_KEY ? `?key=${encodeURIComponent(CARTO_KEY)}` : "");
 
 export const TILE_SUBDOMAINS = ["a", "b", "c", "d"];
+
+// Required by the CARTO Basemaps terms (free tier) and the OpenStreetMap licence
+export const TILE_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>';

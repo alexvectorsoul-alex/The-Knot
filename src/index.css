@@ -118,3 +118,15 @@ body::after {
 .leaflet-container {
   background: hsl(var(--background)) !important;
 }
+/* Map attribution (required by CARTO/OpenStreetMap), styled for the dark theme */
+.leaflet-container .leaflet-control-container .leaflet-control-attribution {
+  background: rgba(0, 0, 0, 0.6);
+  color: hsl(var(--muted-foreground));
+  font-size: 9px;
+  line-height: 1.4;
+  padding: 1px 6px;
+}
+.leaflet-container .leaflet-control-container .leaflet-control-attribution a {
+  color: hsl(var(--muted-foreground));
+  text-decoration: underline;
+}
