@@ -1,13 +1,15 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useMapMarkers, type MapMarker } from "@/hooks/useMapMarkers";
 import { useToast } from "@/hooks/use-toast";
+import { TILE_URL, TILE_SUBDOMAINS } from "@/lib/mapTiles";
 
 const CACHE_NAME = "offline-map-tiles"; // same cache CachedMapTiles reads from
 const MANIFEST_KEY = "offline-map-manifest"; // { [markerId]: tileUrl[] }
 const ENABLED_KEY = "offline-maps-enabled";
 
-const TILE_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-const SUBDOMAINS = ["a", "b", "c", "d"];
+const SUBDOMAINS = TILE_SUBDOMAINS;
+// Leaflet swaps {r} for "@2x" on high-density screens; match it so cached tiles are found
+const RETINA_SUFFIX = typeof window !== "undefined" && window.devicePixelRatio > 1 ? "@2x" : "";
 
 const BUFFER_KM = 5;   // radius cached around each marker
 const MIN_ZOOM = 12;
@@ -39,7 +41,7 @@ function tileUrlsForMarker(marker: MapMarker): string[] {
     for (let x = xMin; x <= xMax; x++) {
       for (let y = yMin; y <= yMax; y++) {
         const sub = SUBDOMAINS[(x + y) % SUBDOMAINS.length];
-        urls.push(TILE_URL.replace("{s}", sub).replace("{z}", String(z)).replace("{x}", String(x)).replace("{y}", String(y)).replace("{r}", ""));
+        urls.push(TILE_URL.replace("{s}", sub).replace("{z}", String(z)).replace("{x}", String(x)).replace("{y}", String(y)).replace("{r}", RETINA_SUFFIX));
       }
     }
   }
