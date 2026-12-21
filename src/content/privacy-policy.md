@@ -26,7 +26,7 @@ We collect only the data needed for the purposes in Section 4. We do not collect
 | Group content | Display name and initials, status (OK, Need help, Critical) and check-in time, supplies, map points, and your Knot's activity history | You |
 | Geolocation data | Precise location (latitude and longitude) and the time it was taken, only when you tap a status button | Your device, only with permission |
 | Device and usage data | IP address, browser and device type, and request times, recorded in our hosting and database providers' server logs. We run no analytics and do not track pages viewed or time in the App | Your device, automatically |
-| Data kept on your device | Dependents you add (never sent to us), cached maps and group data for offline use, and changes waiting to sync | Your device; it stays there |
+| Data kept on your device | Family members you link (name, relationship, usual location and optional email; never sent to us), cached maps and group data for offline use, and changes waiting to sync | Your device; it stays there |
 | Payment data | Transaction records; card details are processed by our payment provider, not stored by us (only once paid plans launch; payments will be handled by Stripe) | You and payment provider |
 | Support data | Requests and correspondence with us | You |
 
@@ -104,7 +104,7 @@ Everyone can access, correct and delete their data and withdraw consent. Dependi
 
 **Response times.** For requests under Mexican law, we respond within 20 business days and, if your request is granted, apply it within 15 business days after our response, as set by law. For GDPR requests we respond within one month; for California requests, within 45 days. We may extend these periods where the law allows and will tell you why.
 
-**Deleting your account.** You can delete your account at any time in Settings (gear icon) > Delete account. This immediately deletes your account, your member profile, your last shared location and status, and the supplies you added. If you created your Knot, it passes to its longest-standing member, or is deleted if you were its only member. Your display name stays in your Knot's past activity entries. Dependents are stored only on your device: clearing the App's data in your browser removes them. We keep only what the law requires.
+**Deleting your account.** You can delete your account at any time in Settings (gear icon) > Delete account. This immediately deletes your account, your member profile, your last shared location and status, and the supplies you added. If you created your Knot, it passes to its longest-standing member, or is deleted if you were its only member. Your display name stays in your Knot's past activity entries. Linked family members, including their emails, are stored only on your device: clearing the App's data in your browser removes them. "Reunite Family" opens your own email or messaging app with the message ready; we do not send it. We keep only what the law requires.
 
 If you are not satisfied with our answer, you may complain to the authority listed for your country.
 

@@ -11,6 +11,8 @@ export interface Dependent {
   relation: string;
   location: string;
   status: StatusType;
+  // Optional, stays on this device; used only to pre-fill "Reunite Family" emails
+  email?: string;
 }
 
 interface LocalUser {

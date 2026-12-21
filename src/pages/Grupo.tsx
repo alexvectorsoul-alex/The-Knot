@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { User, Users, UserPlus, Bell, Trash2, CheckCircle2, AlertTriangle, ShieldAlert, MapPin, ListChecks } from "lucide-react";
+import { User, Users, UserPlus, Trash2, CheckCircle2, AlertTriangle, ShieldAlert, MapPin, ListChecks } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,8 @@ import { timeAgo } from "@/lib/timeAgo";
 import { useLocalUser } from "@/hooks/useLocalUser";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
+import { isValidEmail } from "@/lib/reunite";
+import { ReuniteFamilyDialog } from "@/components/ReuniteFamilyDialog";
 import { useToast } from "@/hooks/use-toast";
 import MemberDetailSheet from "@/components/MemberDetailSheet";
 
@@ -33,22 +35,29 @@ export default function Grupo() {
   const [depName, setDepName] = useState("");
   const [depRelation, setDepRelation] = useState("Family member");
   const [depLocation, setDepLocation] = useState("");
+  const [depEmail, setDepEmail] = useState("");
 
   const dependents = user?.dependents ?? [];
 
   const handleAddDependent = (e: React.FormEvent) => {
     e.preventDefault();
     if (!depName.trim()) return;
+    if (depEmail.trim() && !isValidEmail(depEmail)) {
+      toast({ title: "Check the email", description: "That email address doesn't look right.", variant: "destructive" });
+      return;
+    }
     addDependent({
       name: depName.trim(),
       relation: depRelation,
       location: depLocation.trim() || "No location set",
       status: null,
+      email: depEmail.trim() || undefined,
     });
     toast({ title: "Node linked", description: `${depName.trim()} added as ${depRelation}` });
     setDepName("");
     setDepRelation("Family member");
     setDepLocation("");
+    setDepEmail("");
     setDialogOpen(false);
   };
 
@@ -233,6 +242,7 @@ export default function Grupo() {
               <div className="flex-1">
                 <p className="text-sm font-heading font-semibold">{dep.name}</p>
                 <p className="text-xs text-muted-foreground">{dep.relation} — {dep.location}</p>
+                {dep.email && <p className="text-[11px] text-muted-foreground/80 truncate">{dep.email}</p>}
               </div>
               <span className={cn("h-2.5 w-2.5 rounded-full", dep.status === "ok" ? "bg-safe" : "bg-muted-foreground")} />
               <button
@@ -282,6 +292,12 @@ export default function Grupo() {
                     <Label>Usual Location</Label>
                     <Input value={depLocation} onChange={(e) => setDepLocation(e.target.value)} placeholder="Home, Work, School..." className="bg-secondary" />
                   </div>
+                  <div className="space-y-2">
+                    <Label>Email <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                    <Input type="email" inputMode="email" autoComplete="off" value={depEmail} onChange={(e) => setDepEmail(e.target.value)}
+                      placeholder="For Reunite Family messages" className="bg-secondary" />
+                    <p className="text-[11px] text-muted-foreground">Saved only on this phone.</p>
+                  </div>
                   <Button type="submit" className="bg-primary w-full text-black font-bold">
                     <UserPlus className="h-4 w-4 mr-2" /> Link
                   </Button>
@@ -289,10 +305,7 @@ export default function Grupo() {
               </DialogContent>
             </Dialog>
 
-            <Button size="sm" className="bg-critical/70 flex-1 text-white">
-              <Bell className="h-4 w-4 mr-1" />
-              Reunite Family
-            </Button>
+            <ReuniteFamilyDialog displayName={user?.displayName ?? ""} dependents={dependents} />
           </div>
         </CardContent>
       </Card>
