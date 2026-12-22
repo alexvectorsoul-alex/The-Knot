@@ -50,6 +50,37 @@ export type Database = {
           },
         ]
       }
+      family_links: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          location: string | null
+          name: string
+          relation: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          location?: string | null
+          name: string
+          relation?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          location?: string | null
+          name?: string
+          relation?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       knots: {
         Row: {
           code: string

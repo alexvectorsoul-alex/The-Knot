@@ -1,14 +1,23 @@
 import { describe, it, expect } from "vitest";
-import { findMeetingPoints, shortName, buildReuniteMessage, mailtoLink, isValidEmail } from "./reunite";
+import { findMeetingPoints, selectablePoints, shortName, buildReuniteMessage, mailtoLink, isValidEmail } from "./reunite";
 
-const alpha = { name: "Alpha", latitude: 41.3874, longitude: 2.1686 };
-const beta = { name: "betha point", latitude: 41.4036, longitude: 2.1744 };
+const alpha = { name: "Alpha (Sharma)", latitude: 41.3874, longitude: 2.1686, category: "meeting" };
+const beta = { name: "Beta (Rellinars)", latitude: 41.6417, longitude: 1.9022, category: "meeting" };
+const park = { name: "Park", latitude: 41.39, longitude: 2.17, category: "meeting" };
+const danger = { name: "Flooded road", latitude: 41.4, longitude: 2.18, category: "danger" };
 
 describe("reunite", () => {
-  it("finds Alpha and Beta by name, ignoring case and the 'Betha' spelling", () => {
-    const other = { name: "Pharmacy", latitude: 1, longitude: 1 };
-    expect(findMeetingPoints([other, beta, alpha])).toEqual({ alpha, beta });
-    expect(findMeetingPoints([other])).toEqual({ alpha: null, beta: null });
+  it("finds Alpha and Beta when the name starts with them", () => {
+    expect(findMeetingPoints([park, beta, alpha])).toEqual({ alpha, beta });
+    const variants = ["Alpha", "alpha point", "Point Alpha", "ALPHA - plaza"];
+    for (const name of variants) expect(findMeetingPoints([{ ...alpha, name }]).alpha).not.toBeNull();
+    expect(findMeetingPoints([{ ...beta, name: "Betha" }]).beta).not.toBeNull();
+    expect(findMeetingPoints([{ ...alpha, name: "Alphabet street" }]).alpha).toBeNull();
+    expect(findMeetingPoints([park])).toEqual({ alpha: null, beta: null });
+  });
+
+  it("lists Alpha, then Beta, then other meeting points (not danger points)", () => {
+    expect(selectablePoints([danger, park, beta, alpha])).toEqual([alpha, beta, park]);
   });
 
   it("shortens the sender's name", () => {
@@ -17,17 +26,11 @@ describe("reunite", () => {
     expect(shortName("Alex")).toBe("Alex");
   });
 
-  it("writes the message in English with map links for both points", () => {
-    const { subject, body } = buildReuniteMessage("Alex Maldonado", alpha, beta);
-    expect(subject).toBe("Reunite: Alex M. will meet you at Alpha or Beta");
-    expect(body).toContain("Alex M. will meet you at the Alpha or Beta meeting point.");
-    expect(body).toContain("Alpha point: https://www.google.com/maps/search/?api=1&query=41.387400%2C2.168600");
-    expect(body).toContain("Beta point: https://www.google.com/maps/search/?api=1&query=41.403600%2C2.174400");
-  });
-
-  it("works with only one point set", () => {
-    const { body } = buildReuniteMessage("Alex Maldonado", null, beta);
-    expect(body).toContain("meet you at the Beta meeting point.");
+  it("writes the message for the selected point", () => {
+    const { subject, body } = buildReuniteMessage("Alex Maldonado", beta);
+    expect(subject).toBe("Reunite: Alex M. will meet you at Beta (Rellinars)");
+    expect(body).toContain("Alex M. will meet you at the Beta (Rellinars) meeting point.");
+    expect(body).toContain("Beta (Rellinars): https://www.google.com/maps/search/?api=1&query=41.641700%2C1.902200");
     expect(body).not.toContain("Alpha");
   });
 

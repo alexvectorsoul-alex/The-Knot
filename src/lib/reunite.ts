@@ -4,25 +4,25 @@ export interface MeetingPoint {
   name: string;
   latitude: number;
   longitude: number;
+  category?: string;
 }
 
-const ALPHA_NAMES = ["alpha"];
-const BETA_NAMES = ["beta", "betha"];
+// A name that starts with the word Alpha / Beta (or the spelling Betha),
+// e.g. "Alpha", "alpha point", "Alpha (Sharma)", "Point Beta"
+const ALPHA = /^\W*(point\s+)?alpha\b/i;
+const BETA = /^\W*(point\s+)?beth?a\b/i;
 
-function normalize(name: string) {
-  return name
-    .trim()
-    .toLowerCase()
-    .replace(/\s+point$/, "")
-    .replace(/^point\s+/, "");
-}
-
-// Finds the map points the user named "Alpha" and "Beta" (case-insensitive,
-// also accepts "Alpha point", "Point Beta" and the spelling "Betha").
 export function findMeetingPoints<T extends MeetingPoint>(points: T[]) {
-  const alpha = points.find((p) => ALPHA_NAMES.includes(normalize(p.name))) ?? null;
-  const beta = points.find((p) => BETA_NAMES.includes(normalize(p.name))) ?? null;
+  const alpha = points.find((p) => ALPHA.test(p.name.trim())) ?? null;
+  const beta = points.find((p) => BETA.test(p.name.trim())) ?? null;
   return { alpha, beta };
+}
+
+// Points the user can pick: Alpha first, then Beta, then any other meeting point
+export function selectablePoints<T extends MeetingPoint>(points: T[]): T[] {
+  const { alpha, beta } = findMeetingPoints(points);
+  const rest = points.filter((p) => p !== alpha && p !== beta && p.category === "meeting");
+  return [alpha, beta, ...rest].filter((p): p is T => p !== null);
 }
 
 // "Alex Maldonado" -> "Alex M."; a single name stays as it is
@@ -37,28 +37,17 @@ export function mapsLink(p: MeetingPoint) {
   return `https://www.google.com/maps/search/?api=1&query=${p.latitude.toFixed(6)}%2C${p.longitude.toFixed(6)}`;
 }
 
-export function buildReuniteMessage(
-  displayName: string,
-  alpha: MeetingPoint | null,
-  beta: MeetingPoint | null,
-) {
+export function buildReuniteMessage(displayName: string, point: MeetingPoint) {
   const who = shortName(displayName);
-  const lines: string[] = [];
-
-  if (alpha && beta) {
-    lines.push(`${who} will meet you at the Alpha or Beta meeting point.`, "");
-    lines.push(`Alpha point: ${mapsLink(alpha)}`);
-    lines.push(`Beta point: ${mapsLink(beta)}`);
-  } else {
-    const only = (alpha ?? beta)!;
-    const label = alpha ? "Alpha" : "Beta";
-    lines.push(`${who} will meet you at the ${label} meeting point.`, "");
-    lines.push(`${label} point: ${mapsLink(only)}`);
-  }
-  lines.push("", "Sent with The Knot");
-
-  const subject = `Reunite: ${who} will meet you at ${alpha && beta ? "Alpha or Beta" : alpha ? "Alpha" : "Beta"}`;
-  return { subject, body: lines.join("\n") };
+  const name = point.name.trim();
+  const body = [
+    `${who} will meet you at the ${name} meeting point.`,
+    "",
+    `${name}: ${mapsLink(point)}`,
+    "",
+    "Sent with The Knot",
+  ].join("\n");
+  return { subject: `Reunite: ${who} will meet you at ${name}`, body };
 }
 
 export function mailtoLink(recipients: string[], subject: string, body: string) {

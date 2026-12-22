@@ -5,26 +5,32 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { useToast } from "@/hooks/use-toast";
 import { useMapMarkers } from "@/hooks/useMapMarkers";
 import type { Dependent } from "@/hooks/useLocalUser";
-import { buildReuniteMessage, findMeetingPoints, mailtoLink } from "@/lib/reunite";
+import { buildReuniteMessage, findMeetingPoints, mailtoLink, selectablePoints } from "@/lib/reunite";
+import { cn } from "@/lib/utils";
 
 interface Props {
   displayName: string;
   dependents: Dependent[];
 }
 
-// Prepares a message with the Alpha/Beta meeting points and hands it to the
-// phone's own mail app or share sheet. Nothing is sent from our servers, and
-// family emails never leave the device.
+// Prepares a message with the chosen meeting point and hands it to the phone's
+// own mail app or share sheet. Nothing is sent from our servers.
 export function ReuniteFamilyDialog({ displayName, dependents }: Props) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const { markers } = useMapMarkers();
   const { toast } = useToast();
 
+  const points = useMemo(() => selectablePoints(markers), [markers]);
   const { alpha, beta } = useMemo(() => findMeetingPoints(markers), [markers]);
+  const selected = points.find((p) => p.id === selectedId) ?? points[0] ?? null;
+
   const emails = dependents.map((d) => d.email?.trim()).filter((e): e is string => !!e);
-  const message = alpha || beta ? buildReuniteMessage(displayName, alpha, beta) : null;
+  const message = selected ? buildReuniteMessage(displayName, selected) : null;
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+
+  const tagFor = (id: string) => (id === alpha?.id ? "ALPHA" : id === beta?.id ? "BETA" : null);
 
   const sendEmail = () => {
     if (!message) return;
@@ -52,36 +58,58 @@ export function ReuniteFamilyDialog({ displayName, dependents }: Props) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setSelectedId(null); }}>
       <DialogTrigger asChild>
         <Button size="sm" className="bg-critical/70 flex-1 text-white">
           <Bell className="h-4 w-4 mr-1" />
           Reunite Family
         </Button>
       </DialogTrigger>
-      <DialogContent className="bg-card sm:max-w-md">
+      <DialogContent className="bg-card sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Reunite Family</DialogTitle>
-          <DialogDescription className="sr-only">Send your family the Alpha and Beta meeting points.</DialogDescription>
+          <DialogDescription className="sr-only">Choose a meeting point and send it to your family.</DialogDescription>
         </DialogHeader>
 
-        {!message ? (
+        {!selected || !message ? (
           <div className="space-y-3 text-sm text-muted-foreground">
             <p className="flex gap-2">
               <MapPin className="h-4 w-4 shrink-0 text-primary mt-0.5" />
-              First add your meeting points on the map and name them <b className="text-foreground">Alpha</b> and{" "}
+              First add a meeting point on the map, for example <b className="text-foreground">Alpha</b> and{" "}
               <b className="text-foreground">Beta</b>.
             </p>
-            <p>Open the Map, press and hold where you want to meet, and save the point with that name.</p>
+            <p>Open the Map, press and hold where you want to meet, choose "Meeting Point" and save it.</p>
           </div>
         ) : (
           <div className="space-y-4">
-            {(!alpha || !beta) && (
-              <p className="text-xs text-warning">
-                Only the {alpha ? "Alpha" : "Beta"} point is set. Add a point named {alpha ? "Beta" : "Alpha"} on the map to include it.
-              </p>
-            )}
-            <pre className="whitespace-pre-wrap break-words rounded-lg bg-secondary/60 p-3 text-xs font-sans text-foreground max-h-56 overflow-y-auto">
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground">Where do you meet?</p>
+              <div role="radiogroup" aria-label="Meeting point" className="space-y-2">
+                {points.map((p) => {
+                  const tag = tagFor(p.id);
+                  const isSelected = p.id === selected.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      onClick={() => setSelectedId(p.id)}
+                      className={cn(
+                        "w-full flex items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors",
+                        isSelected ? "border-primary bg-primary/10" : "border-border bg-secondary/50",
+                      )}
+                    >
+                      <span className={cn("h-4 w-4 rounded-full border-2 shrink-0", isSelected ? "border-primary bg-primary" : "border-muted-foreground")} />
+                      <span className="flex-1 text-sm font-heading font-semibold truncate">{p.name}</span>
+                      {tag && <span className="text-[10px] font-bold tracking-wider text-primary">{tag}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <pre className="whitespace-pre-wrap break-words rounded-lg bg-secondary/60 p-3 text-xs font-sans text-foreground">
               {message.body}
             </pre>
 

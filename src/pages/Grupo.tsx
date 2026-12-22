@@ -39,20 +39,28 @@ export default function Grupo() {
 
   const dependents = user?.dependents ?? [];
 
-  const handleAddDependent = (e: React.FormEvent) => {
+  const [savingDep, setSavingDep] = useState(false);
+
+  const handleAddDependent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!depName.trim()) return;
     if (depEmail.trim() && !isValidEmail(depEmail)) {
       toast({ title: "Check the email", description: "That email address doesn't look right.", variant: "destructive" });
       return;
     }
-    addDependent({
+    setSavingDep(true);
+    const { error } = await addDependent({
       name: depName.trim(),
       relation: depRelation,
       location: depLocation.trim() || "No location set",
       status: null,
       email: depEmail.trim() || undefined,
     });
+    setSavingDep(false);
+    if (error) {
+      toast({ title: "Couldn't link family member", description: "Check your connection and try again.", variant: "destructive" });
+      return;
+    }
     toast({ title: "Node linked", description: `${depName.trim()} added as ${depRelation}` });
     setDepName("");
     setDepRelation("Family member");
@@ -246,9 +254,11 @@ export default function Grupo() {
               </div>
               <span className={cn("h-2.5 w-2.5 rounded-full", dep.status === "ok" ? "bg-safe" : "bg-muted-foreground")} />
               <button
-                onClick={() => {
-                  removeDependent(dep.id);
-                  toast({ title: "Node removed", description: `${dep.name} was unlinked` });
+                onClick={async () => {
+                  const { error } = await removeDependent(dep.id);
+                  toast(error
+                    ? { title: "Couldn't remove", description: "Check your connection and try again.", variant: "destructive" }
+                    : { title: "Node removed", description: `${dep.name} was unlinked` });
                 }}
                 className="text-muted-foreground transition-all p-1"
               >
@@ -296,10 +306,10 @@ export default function Grupo() {
                     <Label>Email <span className="text-muted-foreground font-normal">(optional)</span></Label>
                     <Input type="email" inputMode="email" autoComplete="off" value={depEmail} onChange={(e) => setDepEmail(e.target.value)}
                       placeholder="For Reunite Family messages" className="bg-secondary" />
-                    <p className="text-[11px] text-muted-foreground">Saved only on this phone.</p>
+                    <p className="text-[11px] text-muted-foreground">Only you can see it, on any of your devices.</p>
                   </div>
-                  <Button type="submit" className="bg-primary w-full text-black font-bold">
-                    <UserPlus className="h-4 w-4 mr-2" /> Link
+                  <Button type="submit" className="bg-primary w-full text-black font-bold" disabled={savingDep}>
+                    <UserPlus className="h-4 w-4 mr-2" /> {savingDep ? "Linking..." : "Link"}
                   </Button>
                 </form>
               </DialogContent>

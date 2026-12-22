@@ -4,14 +4,13 @@ import { useAuth } from "@/hooks/useAuth";
 import type { StatusType } from "@/lib/store";
 import { enqueueAction } from "@/lib/syncQueue";
 
-// Dependents remain local for now (per earlier decision: handle in backend later)
 export interface Dependent {
   id: string;
   name: string;
   relation: string;
   location: string;
   status: StatusType;
-  // Optional, stays on this device; used only to pre-fill "Reunite Family" emails
+  // Optional; private to the user, used only to pre-fill "Reunite Family" emails
   email?: string;
 }
 
@@ -30,8 +29,8 @@ interface LocalUserContextType {
   joinKnot: (code: string, displayName: string) => Promise<{ error: Error | null }>;
   updateStatus: (status: StatusType) => Promise<void>;
   updateName: (name: string) => Promise<void>;
-  addDependent: (dep: Omit<Dependent, "id">) => void;
-  removeDependent: (id: string) => void;
+  addDependent: (dep: Omit<Dependent, "id">) => Promise<{ error: Error | null }>;
+  removeDependent: (id: string) => Promise<{ error: Error | null }>;
   shareLocation: (lat: number, lng: number, status: StatusType) => Promise<{ error: Error | null }>;
   leaveKnot: () => Promise<{ error: Error | null }>;
   deleteKnot: () => Promise<{ error: Error | null }>;
@@ -39,7 +38,8 @@ interface LocalUserContextType {
   deleteAccount: () => Promise<{ error: Error | null }>;
 }
 
-const DEPENDENTS_KEY = "aegis-dependents"; // temporary, local-only until backed by Supabase
+const LEGACY_DEPENDENTS_KEY = "aegis-dependents"; // old device-only storage, migrated on first load
+const familyCacheKey = (userId: string) => `family-links-${userId}`;
 const CACHED_MEMBER_KEY = "cached-member"; // same key used by useAuth.ts's cacheMember()
 
 // Patches the locally cached member record so the UI reflects an offline
@@ -61,19 +61,87 @@ export function LocalUserProvider({ children }: { children: ReactNode }) {
   const { user: authUser, member, loading: authLoading, refetchMember } = useAuth();
   const [dependents, setDependents] = useState<Dependent[]>([]);
 
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(DEPENDENTS_KEY);
-      if (stored) setDependents(JSON.parse(stored));
-    } catch {
-      // ignore corrupted local data
+  // Family members are stored on the user's account (private to them, RLS) so
+  // they show on every device. A local copy keeps them readable offline.
+  const fetchFamily = useCallback(async () => {
+    if (!authUser) {
+      setDependents([]);
+      return;
     }
-  }, []);
+    const cacheKey = familyCacheKey(authUser.id);
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) setDependents(JSON.parse(cached));
+    } catch {
+      // ignore corrupted cache
+    }
 
-  const persistDependents = useCallback((deps: Dependent[]) => {
+    const { data, error } = await supabase
+      .from("family_links")
+      .select("id, name, relation, location, email")
+      .order("created_at");
+    if (error || !data) return; // offline: keep the cached copy
+
+    let rows = data;
+    // One-time move of family members saved on this device before syncing existed
+    try {
+      const legacy = localStorage.getItem(LEGACY_DEPENDENTS_KEY);
+      if (legacy) {
+        const old: Dependent[] = JSON.parse(legacy);
+        const known = new Set(rows.map((r) => `${r.name.toLowerCase()}|${r.email ?? ""}`));
+        const toUpload = old
+          .filter((d) => d.name?.trim() && !known.has(`${d.name.trim().toLowerCase()}|${d.email ?? ""}`))
+          .map((d) => ({
+            name: d.name.trim(),
+            relation: d.relation || "Family member",
+            location: d.location && d.location !== "No location set" ? d.location : null,
+            email: d.email || null,
+          }));
+        if (toUpload.length > 0) {
+          const { data: inserted, error: insertError } = await supabase
+            .from("family_links")
+            .insert(toUpload)
+            .select("id, name, relation, location, email");
+          if (insertError) throw insertError;
+          rows = [...rows, ...(inserted ?? [])];
+        }
+        localStorage.removeItem(LEGACY_DEPENDENTS_KEY);
+      }
+    } catch (e) {
+      console.error("Couldn't move local family members to the account", e);
+    }
+
+    const deps: Dependent[] = rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      relation: r.relation,
+      location: r.location || "No location set",
+      email: r.email ?? undefined,
+      status: null,
+    }));
     setDependents(deps);
-    localStorage.setItem(DEPENDENTS_KEY, JSON.stringify(deps));
-  }, []);
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify(deps));
+    } catch {
+      // cache is best-effort
+    }
+  }, [authUser]);
+
+  useEffect(() => {
+    fetchFamily();
+  }, [fetchFamily]);
+
+  // Live updates when the same user adds or removes someone on another device
+  useEffect(() => {
+    if (!authUser) return;
+    const channel = supabase
+      .channel(`family_links-${authUser.id}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "family_links", filter: `user_id=eq.${authUser.id}` }, () => fetchFamily())
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [authUser, fetchFamily]);
 
   const user: LocalUser | null = member
     ? {
@@ -226,13 +294,25 @@ export function LocalUserProvider({ children }: { children: ReactNode }) {
     return { error: null };
   }, [authUser]);
 
-  const addDependent = useCallback((dep: Omit<Dependent, "id">) => {
-    persistDependents([...dependents, { ...dep, id: Date.now().toString() }]);
-  }, [dependents, persistDependents]);
+  const addDependent = useCallback(async (dep: Omit<Dependent, "id">) => {
+    if (!authUser) return { error: new Error("Not authenticated") };
+    const { error } = await supabase.from("family_links").insert({
+      name: dep.name,
+      relation: dep.relation,
+      location: dep.location && dep.location !== "No location set" ? dep.location : null,
+      email: dep.email || null,
+    });
+    if (error) return { error: error as Error };
+    await fetchFamily();
+    return { error: null };
+  }, [authUser, fetchFamily]);
 
-  const removeDependent = useCallback((id: string) => {
-    persistDependents(dependents.filter(d => d.id !== id));
-  }, [dependents, persistDependents]);
+  const removeDependent = useCallback(async (id: string) => {
+    const { error } = await supabase.from("family_links").delete().eq("id", id);
+    if (error) return { error: error as Error };
+    await fetchFamily();
+    return { error: null };
+  }, [fetchFamily]);
 
   return (
     <LocalUserContext.Provider value={{
