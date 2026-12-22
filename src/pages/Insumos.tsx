@@ -12,10 +12,14 @@ import { categoryColors } from "@/lib/supplies";
 
 const allCategories: SupplyCategory[] = ["Water", "Food", "Medicine", "Energy", "Tools", "Communications"];
 
+/** Below this share of what's needed, an item counts as running low and shows in red. */
+const LOW_STOCK_PERCENT = 25;
+
 function sliderColor(percent: number) {
   if (percent >= 100) return "bg-safe";
   if (percent >= 50) return "bg-primary";
-  return "bg-warning";
+  if (percent >= LOW_STOCK_PERCENT) return "bg-warning";
+  return "bg-critical";
 }
 
 export default function Insumos() {
@@ -137,6 +141,8 @@ export default function Insumos() {
           const percent = item.need > 0 ? Math.round((item.have / item.need) * 100) : 0;
           const missing = item.need - item.have;
           const isComplete = item.have >= item.need;
+          const isOut = !item.acquired && item.need > 0 && item.have <= 0;
+          const isLow = !item.acquired && !isComplete && percent < LOW_STOCK_PERCENT;
 
           return (
             <Card key={item.id} className="transition-all">
@@ -176,7 +182,7 @@ export default function Insumos() {
                         ) : (
                           <button onClick={() => startEditHave(item)} className={cn(
                             "text-xs font-mono hover:text-primary transition-colors",
-                            isComplete ? "text-primary" : missing > 0 ? "text-warning" : "text-muted-foreground"
+                            isComplete ? "text-primary" : isLow ? "text-critical" : missing > 0 ? "text-warning" : "text-muted-foreground"
                           )}>
                             {item.have}
                           </button>
@@ -215,7 +221,15 @@ export default function Insumos() {
                       rangeClassName={sliderColor(percent)}
                     />
 
-                    {missing > 0 && !item.acquired ? (
+                    {isOut ? (
+                      <span className="text-[10px] font-semibold text-critical">
+                        Out · {missing} {item.unit} missing
+                      </span>
+                    ) : isLow ? (
+                      <span className="text-[10px] font-semibold text-critical">
+                        Running low · {missing} {item.unit} missing
+                      </span>
+                    ) : missing > 0 && !item.acquired ? (
                       <span className="text-[10px] text-warning">
                         {missing} {item.unit} missing
                       </span>
