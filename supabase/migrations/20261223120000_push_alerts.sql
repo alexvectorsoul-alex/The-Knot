@@ -50,3 +50,8 @@ create index push_log_member_idx on public.push_log (member_user_id, sent_at des
 alter table public.push_log enable row level security;
 
 grant select, delete on public.push_subscriptions to authenticated;
+
+-- The notify-knot function (service role) needs these; this project does not grant them by default.
+grant select, insert, update, delete on public.push_keys to service_role;
+grant select, insert, delete on public.push_log to service_role;
+grant select, insert, update, delete on public.push_subscriptions to service_role;
