@@ -10,6 +10,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { InstallAppCard } from "@/components/ui/InstallAppCard";
+import { AlertsCard } from "@/components/AlertsCard";
+import { disablePush } from "@/lib/push";
 
 export default function Config() {
   const { user, updateName, leaveKnot, deleteKnot, stopSharingLocation, deleteAccount } = useLocalUser();
@@ -214,6 +216,8 @@ export default function Config() {
           </Dialog>
         )}
 
+        <AlertsCard />
+
         {/* Privacy */}
         <Card>
           <CardHeader className="pb-2">
@@ -229,7 +233,7 @@ export default function Config() {
           </CardContent>
         </Card>
 
-        <Button variant="outline" className="w-full border-0 text-warning" onClick={signOut}>
+        <Button variant="outline" className="w-full border-0 text-warning" onClick={async () => { await disablePush().catch(() => {}); await signOut(); }}>
           <LogOut className="h-4 w-4 mr-2" /> SIGN OUT
         </Button>
 

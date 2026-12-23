@@ -26,6 +26,7 @@ We collect only the data needed for the purposes in Section 4. We do not collect
 | Group content | Display name and initials, status (OK, Need help, Critical) and check-in time, when you last had the App open (a time only, never a location), supplies, map points, and your Knot's activity history | You |
 | Geolocation data | Precise location (latitude and longitude) and the time it was taken, only when you tap a status button | Your device, only with permission |
 | Device and usage data | IP address, browser and device type, and request times, recorded in our hosting and database providers' server logs. We run no analytics and do not track pages viewed or time in the App | Your device, automatically |
+| Alert subscription | If you turn on Emergency alerts: a technical address from your browser's push service (Google, Apple or Mozilla) so we can notify you when someone in your Knot needs help. The alert says who needs help, never where. Turn it off in Settings at any time | Your device, only if you turn it on |
 | Data kept on your device | Cached maps, group data and family members for offline use, and changes waiting to sync | Your device; it stays there |
 | Payment data | Transaction records; card details are processed by our payment provider, not stored by us (only once paid plans launch; payments will be handled by Stripe) | You and payment provider |
 | Support data | Requests and correspondence with us | You |
