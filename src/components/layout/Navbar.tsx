@@ -7,11 +7,20 @@ export function Navbar() {
       <header className="z-40 flex items-center justify-between p-4">
         
       <NavLink to="/" >
-        <img className="w-36" src="/LOGO.png" />
+        <img className="w-36" src="/LOGO.png" alt="The Knot" />
       </NavLink>
         
-      <NavLink  to="/config" className={({ isActive }) => cn( isActive ? "text-primary rotate-180" : "text-muted-foreground")}>
-        <Settings />
+      <NavLink
+        to="/config"
+        aria-label="Settings"
+        className={({ isActive }) =>
+          cn(
+            "-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full",
+            isActive ? "text-primary rotate-180" : "text-foreground",
+          )
+        }
+      >
+        <Settings className="h-7 w-7" strokeWidth={2} />
       </NavLink>
    
       </header>
