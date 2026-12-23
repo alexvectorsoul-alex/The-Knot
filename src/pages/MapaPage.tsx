@@ -48,7 +48,12 @@ const statusColors: Record<string, string> = {
 export default function MapaPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const focusPoint = location.state?.focusLat && location.state?.focusLng ? { lat: location.state.focusLat, lng: location.state.focusLng } : null;
+  const query = new URLSearchParams(location.search);
+  const qLat = Number(query.get("lat"));
+  const qLng = Number(query.get("lng"));
+  const focusPoint = location.state?.focusLat && location.state?.focusLng
+    ? { lat: location.state.focusLat, lng: location.state.focusLng }
+    : query.get("lat") && Number.isFinite(qLat) && Number.isFinite(qLng) ? { lat: qLat, lng: qLng } : null;
   const [showCompass, setShowCompass] = useState(false);
 
   const podMembers = usePodLocations();

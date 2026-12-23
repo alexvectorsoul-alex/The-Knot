@@ -5,6 +5,9 @@
 //                         everything else is re-read from the database, so a call can
 //                         only announce the caller's own real alert; repeats within
 //                         2 minutes are dropped.
+// POST {kind:"reunite", markerId}  sends the chosen meeting point to everyone else in
+//                         the caller's Knot. The point is re-read from the caller's own
+//                         Knot, and one Reunite per 2 minutes per person goes out.
 // The VAPID key pair is created here on first use and kept in a server-only table:
 // the private key never leaves the backend.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -52,38 +55,66 @@ Deno.serve(async (req) => {
       .select("user_id, knot_id, display_name, status, last_check_in")
       .eq("user_id", user_id)
       .maybeSingle();
-    if (!member || (member.status !== "help" && member.status !== "critical")) return json({ sent: 0, reason: "no alert" });
-    if (!member.last_check_in || Date.now() - new Date(member.last_check_in).getTime() > 30 * 60 * 1000) {
-      return json({ sent: 0, reason: "not recent" });
-    }
+    if (!member) return json({ sent: 0, reason: "no knot" });
 
+    const body = await req.json().catch(() => ({}));
+    const reunite = body?.kind === "reunite";
     const since = new Date(Date.now() - 2 * 60 * 1000).toISOString();
-    const { data: recent } = await admin
-      .from("push_log")
-      .select("id")
-      .eq("member_user_id", user_id)
-      .eq("status", member.status)
-      .gte("sent_at", since)
-      .limit(1);
-    if (recent && recent.length) return json({ sent: 0, reason: "already sent" });
-    await admin.from("push_log").insert({ member_user_id: user_id, status: member.status });
+    let payload: string;
+
+    if (reunite) {
+      const markerId = typeof body.markerId === "string" ? body.markerId : "";
+      const { data: point } = await admin
+        .from("map_markers")
+        .select("id, name, latitude, longitude")
+        .eq("id", markerId)
+        .eq("knot_id", member.knot_id)
+        .maybeSingle();
+      if (!point) return json({ sent: 0, reason: "no point" }, 400);
+
+      const { data: recent } = await admin
+        .from("push_log").select("id").eq("member_user_id", user_id).eq("kind", "reunite").gte("sent_at", since).limit(1);
+      if (recent && recent.length) return json({ sent: 0, reason: "already sent" });
+      await admin.from("push_log").insert({ member_user_id: user_id, kind: "reunite" });
+      await admin.from("activity_log").insert({
+        knot_id: member.knot_id, actor_user_id: user_id, actor_name: member.display_name,
+        action: `called everyone to meet at ${point.name}`,
+      });
+
+      payload = JSON.stringify({
+        title: `REUNITE · ${point.name}`,
+        body: `${member.display_name} is calling everyone to meet at ${point.name}. Tap to see it on the map.`,
+        tag: `knot-reunite-${member.user_id}`,
+        critical: true,
+        url: `/map?lat=${point.latitude}&lng=${point.longitude}`,
+      });
+    } else {
+      if (member.status !== "help" && member.status !== "critical") return json({ sent: 0, reason: "no alert" });
+      if (!member.last_check_in || Date.now() - new Date(member.last_check_in).getTime() > 30 * 60 * 1000) {
+        return json({ sent: 0, reason: "not recent" });
+      }
+      const { data: recent } = await admin
+        .from("push_log").select("id").eq("member_user_id", user_id).eq("status", member.status).gte("sent_at", since).limit(1);
+      if (recent && recent.length) return json({ sent: 0, reason: "already sent" });
+      await admin.from("push_log").insert({ member_user_id: user_id, status: member.status, kind: "alert" });
+
+      const critical = member.status === "critical";
+      payload = JSON.stringify({
+        title: critical ? "CRITICAL · The Knot" : "NEEDS HELP · The Knot",
+        body: critical
+          ? `${member.display_name} is in a critical state. If their life may be in danger, call 112.`
+          : `${member.display_name} needs help. Open The Knot to see where they checked in.`,
+        tag: `knot-alert-${member.user_id}`,
+        critical,
+        url: "/",
+      });
+    }
 
     const { data: others } = await admin.from("members").select("user_id").eq("knot_id", member.knot_id).neq("user_id", user_id);
     const ids = (others ?? []).map((o) => o.user_id);
-    if (!ids.length) return json({ sent: 0 });
+    if (!ids.length) return json({ sent: 0, members: 0 });
     const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").in("user_id", ids);
-    if (!subs?.length) return json({ sent: 0 });
-
-    const critical = member.status === "critical";
-    const payload = JSON.stringify({
-      title: critical ? "CRITICAL · The Knot" : "NEEDS HELP · The Knot",
-      body: critical
-        ? `${member.display_name} is in a critical state. If their life may be in danger, call 112.`
-        : `${member.display_name} needs help. Open The Knot to see where they checked in.`,
-      tag: `knot-alert-${member.user_id}`,
-      critical,
-      url: "/",
-    });
+    if (!subs?.length) return json({ sent: 0, members: ids.length });
 
     webpush.setVapidDetails("mailto:support@the-knot.xyz", keys.public_key, keys.private_key);
     let sent = 0;
@@ -102,7 +133,7 @@ Deno.serve(async (req) => {
         }
       }),
     );
-    return json({ sent });
+    return json({ sent, members: ids.length });
   } catch (e) {
     console.error("notify-knot error", (e as Error).message);
     return json({ error: "internal" }, 500);

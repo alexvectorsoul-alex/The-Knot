@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { type StatusType } from "@/lib/store";
@@ -33,8 +32,6 @@ export default function Grupo() {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [depName, setDepName] = useState("");
-  const [depRelation, setDepRelation] = useState("Family member");
-  const [depLocation, setDepLocation] = useState("");
   const [depEmail, setDepEmail] = useState("");
 
   const dependents = user?.dependents ?? [];
@@ -51,20 +48,18 @@ export default function Grupo() {
     setSavingDep(true);
     const { error } = await addDependent({
       name: depName.trim(),
-      relation: depRelation,
-      location: depLocation.trim() || "No location set",
+      relation: "Linked",
+      location: "",
       status: null,
       email: depEmail.trim() || undefined,
     });
     setSavingDep(false);
     if (error) {
-      toast({ title: "Couldn't link family member", description: "Check your connection and try again.", variant: "destructive" });
+      toast({ title: "Couldn't link this person", description: "Check your connection and try again.", variant: "destructive" });
       return;
     }
-    toast({ title: "Node linked", description: `${depName.trim()} added as ${depRelation}` });
+    toast({ title: "Linked", description: `${depName.trim()} will get your Reunite messages.` });
     setDepName("");
-    setDepRelation("Family member");
-    setDepLocation("");
     setDepEmail("");
     setDialogOpen(false);
   };
@@ -246,7 +241,7 @@ export default function Grupo() {
         </CardHeader>
         <CardContent className="space-y-3">
           {dependents.length === 0 && (
-            <p className="text-sm text-muted-foreground text-center py-2">No linked family members</p>
+            <p className="text-sm text-muted-foreground text-center py-2">Everyone in your Knot gets Reunite. Link people outside the app to email them too.</p>
           )}
           {dependents.map((dep) => (
             <div key={dep.id} className="flex items-center gap-3 rounded-lg bg-secondary/50 px-3 py-2.5">
@@ -255,7 +250,6 @@ export default function Grupo() {
               </div>
               <div className="flex-1">
                 <p className="text-sm font-heading font-semibold">{dep.name}</p>
-                <p className="text-xs text-muted-foreground">{dep.relation} — {dep.location}</p>
                 {dep.email && <p className="text-[11px] text-muted-foreground/80 truncate">{dep.email}</p>}
               </div>
               <span className={cn("h-2.5 w-2.5 rounded-full", dep.status === "ok" ? "bg-safe" : "bg-muted-foreground")} />
@@ -290,28 +284,9 @@ export default function Grupo() {
                     <Input value={depName} onChange={(e) => setDepName(e.target.value)} placeholder="Full Name" className="bg-secondary" required />
                   </div>
                   <div className="space-y-2">
-                    <Label>Relationship</Label>
-                    <Select value={depRelation} onValueChange={setDepRelation}>
-                      <SelectTrigger className="bg-secondary">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Son/Daughter">Son/Daughter</SelectItem>
-                        <SelectItem value="Partner">Partner</SelectItem>
-                        <SelectItem value="Parent">Parent</SelectItem>
-                        <SelectItem value="Family member">Family member</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Usual Location</Label>
-                    <Input value={depLocation} onChange={(e) => setDepLocation(e.target.value)} placeholder="Home, Work, School..." className="bg-secondary" />
-                  </div>
-                  <div className="space-y-2">
                     <Label>Email <span className="text-muted-foreground font-normal">(optional)</span></Label>
                     <Input type="email" inputMode="email" autoComplete="off" value={depEmail} onChange={(e) => setDepEmail(e.target.value)}
-                      placeholder="For Reunite Family messages" className="bg-secondary" />
+                      placeholder="To send them the meeting point" className="bg-secondary" />
                     <p className="text-[11px] text-muted-foreground">Only you can see it, on any of your devices.</p>
                   </div>
                   <Button type="submit" className="bg-primary w-full text-black font-bold" disabled={savingDep}>

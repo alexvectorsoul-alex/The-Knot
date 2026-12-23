@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Bell, Mail, Share2, Copy, Check, MapPin } from "lucide-react";
+import { Bell, Mail, Share2, Copy, Check, MapPin, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -7,6 +7,7 @@ import { useMapMarkers } from "@/hooks/useMapMarkers";
 import type { Dependent } from "@/hooks/useLocalUser";
 import { buildReuniteMessage, findMeetingPoints, mailtoLink, selectablePoints } from "@/lib/reunite";
 import { cn } from "@/lib/utils";
+import { sendReuniteToKnot } from "@/lib/push";
 
 interface Props {
   displayName: string;
@@ -19,6 +20,7 @@ export function ReuniteFamilyDialog({ displayName, dependents }: Props) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
   const { markers } = useMapMarkers();
   const { toast } = useToast();
 
@@ -35,6 +37,30 @@ export function ReuniteFamilyDialog({ displayName, dependents }: Props) {
   const sendEmail = () => {
     if (!message) return;
     window.location.href = mailtoLink(emails, message.subject, message.body);
+  };
+
+  const sendToKnot = async () => {
+    if (!selected) return;
+    setSending(true);
+    try {
+      const r = await sendReuniteToKnot(selected.id);
+      if (r.reason === "already sent") {
+        toast({ title: "Already sent", description: "Your Knot got this Reunite less than 2 minutes ago." });
+      } else if (r.members === 0) {
+        toast({ title: "No one else in your Knot yet", description: "Invite them first, or share the message below." });
+      } else {
+        toast({
+          title: `Reunite sent · ${selected.name}`,
+          description: r.sent > 0
+            ? "Your Knot is getting an alert. It's in the Activity Feed too."
+            : "It's in the Activity Feed. No one has alerts turned on yet, so share it below too.",
+        });
+      }
+    } catch {
+      toast({ title: "Couldn't send", description: "Check your connection, or share the message below.", variant: "destructive" });
+    } finally {
+      setSending(false);
+    }
   };
 
   const share = async () => {
@@ -68,7 +94,7 @@ export function ReuniteFamilyDialog({ displayName, dependents }: Props) {
       <DialogContent className="bg-card sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Reunite</DialogTitle>
-          <DialogDescription className="sr-only">Choose a meeting point and send it to your family.</DialogDescription>
+          <DialogDescription className="sr-only">Choose a meeting point and send it to your Knot.</DialogDescription>
         </DialogHeader>
 
         {!selected || !message ? (
@@ -114,15 +140,22 @@ export function ReuniteFamilyDialog({ displayName, dependents }: Props) {
             </pre>
 
             <div className="space-y-2">
-              <Button className="w-full text-black font-bold" onClick={sendEmail} disabled={emails.length === 0}>
+              <Button className="w-full bg-critical hover:bg-critical/90 text-white font-bold" onClick={sendToKnot} disabled={sending}>
+                <Send className="h-4 w-4 mr-2" />
+                {sending ? "Sending..." : "Send to my Knot"}
+              </Button>
+              <p className="text-[11px] text-muted-foreground text-center">
+                Everyone in your Knot gets an alert with the point on the map.
+              </p>
+              <Button variant="outline" className="w-full font-bold" onClick={sendEmail} disabled={emails.length === 0}>
                 <Mail className="h-4 w-4 mr-2" />
                 {emails.length > 0
-                  ? `Email ${emails.length} family member${emails.length > 1 ? "s" : ""}`
-                  : "No family emails added"}
+                  ? `Email ${emails.length} linked ${emails.length > 1 ? "people" : "person"}`
+                  : "No linked emails"}
               </Button>
               {emails.length === 0 && (
                 <p className="text-xs text-muted-foreground text-center">
-                  Add an email to your family members to send it by email.
+                  Link people outside the app with their email to send it to them too.
                 </p>
               )}
               <div className="flex gap-2">

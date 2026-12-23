@@ -74,3 +74,15 @@ export function notifyKnotAlert(status: string | null | undefined): void {
     // never let an alert break the status update
   }
 }
+
+export interface ReuniteResult { sent: number; members: number; reason?: string }
+
+/** Send a meeting point of this Knot to everyone else in it as a push alert. */
+export async function sendReuniteToKnot(markerId: string): Promise<ReuniteResult> {
+  const { data, error } = await supabase.functions.invoke("notify-knot", {
+    method: "POST",
+    body: { kind: "reunite", markerId },
+  });
+  if (error) throw error;
+  return { sent: data?.sent ?? 0, members: data?.members ?? 0, reason: data?.reason };
+}
