@@ -67,7 +67,7 @@ export function ReuniteFamilyDialog({ displayName, dependents }: Props) {
       </DialogTrigger>
       <DialogContent className="bg-card sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Reunite Family</DialogTitle>
+          <DialogTitle>Reunite</DialogTitle>
           <DialogDescription className="sr-only">Choose a meeting point and send it to your family.</DialogDescription>
         </DialogHeader>
 
