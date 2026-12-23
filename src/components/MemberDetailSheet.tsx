@@ -6,12 +6,14 @@ import { User } from "lucide-react";
 import type { StatusType } from "@/lib/store";
 import { useSupplies } from "@/hooks/useSupplies";
 import { cn } from "@/lib/utils";
+import { timeAgo } from "@/lib/timeAgo";
 
 export interface SheetMember {
   userId: string;
   displayName: string;
   status: StatusType | null;
   lastCheckIn: string | null;
+  lastSeen?: string | null;
 }
 
 interface Props {
@@ -48,6 +50,9 @@ export default function MemberDetailSheet({ member, onClose }: Props) {
               <p className="text-xs text-muted-foreground">
                 Last check-in: {new Date(displayMember.lastCheckIn).toLocaleString([], { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
               </p>
+            )}
+            {displayMember.lastSeen && (
+              <p className="text-xs text-muted-foreground">Last seen in the app: {timeAgo(displayMember.lastSeen)}</p>
             )}
           </div>
           <Button

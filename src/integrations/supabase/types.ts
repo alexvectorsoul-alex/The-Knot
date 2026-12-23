@@ -156,6 +156,7 @@ export type Database = {
           id: string
           knot_id: string
           last_check_in: string | null
+          last_seen_at: string | null
           latitude: number | null
           location_updated_at: string | null
           longitude: number | null
@@ -170,6 +171,7 @@ export type Database = {
           id?: string
           knot_id: string
           last_check_in?: string | null
+          last_seen_at?: string | null
           latitude?: number | null
           location_updated_at?: string | null
           longitude?: number | null
@@ -183,6 +185,7 @@ export type Database = {
           id?: string
           knot_id?: string
           last_check_in?: string | null
+          last_seen_at?: string | null
           latitude?: number | null
           location_updated_at?: string | null
           longitude?: number | null

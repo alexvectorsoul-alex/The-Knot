@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import { BottomNav } from "./BottomNav";
 import {Navbar} from "./Navbar"
+import { KnotWatch } from "@/components/KnotWatch";
 
 export function AppLayout() {
   return (
@@ -12,6 +13,7 @@ export function AppLayout() {
       </main>
       
       <BottomNav />
+      <KnotWatch />
     </div>
   );
 }

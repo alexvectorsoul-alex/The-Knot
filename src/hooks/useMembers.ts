@@ -13,6 +13,7 @@ export interface MemberEntry {
   avatarInitials: string;
   status: StatusType | null;
   lastCheckIn: string | null;
+  lastSeen: string | null;
   latitude: number | null;
   longitude: number | null;
 }
@@ -112,6 +113,7 @@ export function useMembers() {
     avatarInitials: m.avatar_initials || initialsFrom(m.display_name),
     status: m.status,
     lastCheckIn: m.last_check_in,
+    lastSeen: m.last_seen_at,
     latitude: m.latitude,
     longitude: m.longitude,
   }));

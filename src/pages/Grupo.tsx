@@ -170,6 +170,9 @@ export default function Grupo() {
                           {name}
                           {isCurrentUser && <span className="text-primary text-xs ml-2">(You)</span>}
                         </p>
+                        {entry.lastSeen && (
+                          <p className="text-[11px] text-muted-foreground">Seen {timeAgo(entry.lastSeen)}</p>
+                        )}
                       </div>
 
                       <div className="flex flex-col justify-center items-center gap-2">
@@ -330,6 +333,7 @@ export default function Grupo() {
                   sheetEntry.userId === authUser?.id && user ? user.displayName : sheetEntry.displayName,
                 status: sheetEntry.status,
                 lastCheckIn: sheetEntry.lastCheckIn,
+                lastSeen: sheetEntry.lastSeen,
               }
             : null
         }

@@ -23,7 +23,7 @@ We collect only the data needed for the purposes in Section 4. We do not collect
 | Category | Examples | Source |
 | --- | --- | --- |
 | Account data | Email address and password (stored only as a secure hash that nobody can read); family members you link (name, relationship, usual location and optional email), visible only to you | You |
-| Group content | Display name and initials, status (OK, Need help, Critical) and check-in time, supplies, map points, and your Knot's activity history | You |
+| Group content | Display name and initials, status (OK, Need help, Critical) and check-in time, when you last had the App open (a time only, never a location), supplies, map points, and your Knot's activity history | You |
 | Geolocation data | Precise location (latitude and longitude) and the time it was taken, only when you tap a status button | Your device, only with permission |
 | Device and usage data | IP address, browser and device type, and request times, recorded in our hosting and database providers' server logs. We run no analytics and do not track pages viewed or time in the App | Your device, automatically |
 | Data kept on your device | Cached maps, group data and family members for offline use, and changes waiting to sync | Your device; it stays there |
