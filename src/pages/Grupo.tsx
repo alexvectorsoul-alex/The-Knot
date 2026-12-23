@@ -239,7 +239,7 @@ export default function Grupo() {
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Users className="h-4 w-4 text-primary" />
-            FAMILY ({dependents.length})
+            REUNITE ({dependents.length})
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
