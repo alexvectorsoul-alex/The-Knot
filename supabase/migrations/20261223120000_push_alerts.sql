@@ -48,3 +48,5 @@ create table public.push_log (
 );
 create index push_log_member_idx on public.push_log (member_user_id, sent_at desc);
 alter table public.push_log enable row level security;
+
+grant select, delete on public.push_subscriptions to authenticated;
