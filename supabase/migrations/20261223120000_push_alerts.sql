@@ -55,3 +55,4 @@ grant select, delete on public.push_subscriptions to authenticated;
 grant select, insert, update, delete on public.push_keys to service_role;
 grant select, insert, delete on public.push_log to service_role;
 grant select, insert, update, delete on public.push_subscriptions to service_role;
+grant select on public.members to service_role;
