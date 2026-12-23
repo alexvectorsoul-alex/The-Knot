@@ -1,4 +1,16 @@
 import { emergencyGuides } from "./emergencyGuides";
+import aFrameSvg from "@/assets/guides/a-frame.svg?raw";
+import aedPadsSvg from "@/assets/guides/aed-pads.svg?raw";
+import bowDrillSvg from "@/assets/guides/bow-drill.svg?raw";
+import cprHandsSvg from "@/assets/guides/cpr-hands.svg?raw";
+import northStarSvg from "@/assets/guides/north-star.svg?raw";
+import recoveryPositionSvg from "@/assets/guides/recovery-position.svg?raw";
+import shadowStickSvg from "@/assets/guides/shadow-stick.svg?raw";
+import signalMirrorSvg from "@/assets/guides/signal-mirror.svg?raw";
+import solarStillSvg from "@/assets/guides/solar-still.svg?raw";
+import splintSvg from "@/assets/guides/splint.svg?raw";
+import tourniquetSvg from "@/assets/guides/tourniquet.svg?raw";
+import southernCrossSvg from "@/assets/guides/southern-cross.svg?raw";
 
 export interface KBSection {
   title: string;
@@ -42,12 +54,12 @@ export const knowledgeBase: KBArticle[] = [
       },
       {
         title: "Bleeding control",
-        diagramImage: "/guides/tourniquet.svg",
+        diagram: tourniquetSvg,
         content: `1. Direct pressure: Apply with gauze or clean cloth over the wound for 15 min.\n2. Elevation: If on a limb, raise above heart level.\n3. Tourniquet (last resort): Apply 5-7 cm above the wound. Note the time applied. DO NOT loosen without medical assistance.\n4. Wound packing: For deep wounds, pack with sterile gauze and apply pressure.`,
       },
       {
         title: "Recovery position",
-        diagramImage: "/guides/recovery-position.svg",
+        diagram: recoveryPositionSvg,
         content: `For an unconscious victim who is breathing:\n1. Kneel beside the victim\n2. Nearest arm at a right angle\n3. Bring the far arm to the near shoulder\n4. Bend the far knee and roll toward you\n5. Adjust the head to keep the airway open\n6. Check breathing every minute`,
       },
     ],
@@ -61,7 +73,7 @@ export const knowledgeBase: KBArticle[] = [
     sections: [
       {
         title: "CPR in adults",
-        diagramImage: "/guides/cpr-hands.svg",
+        diagram: cprHandsSvg,
         content: `1. Confirm they are unresponsive and not breathing normally\n2. Call emergency services (or send someone)\n3. Place the heel of your hand at the center of the chest\n4. Compress 5-6 cm deep, at a rate of 100-120/min\n5. Give 2 rescue breaths every 30 compressions (if trained)\n6. Do NOT stop until help arrives or the victim moves\n\nTip: match the beat of a well-known upbeat pop song to keep a steady compression rhythm.`,
       },
       {
@@ -70,7 +82,7 @@ export const knowledgeBase: KBArticle[] = [
       },
       {
         title: "Using an AED (Defibrillator)",
-        diagramImage: "/guides/aed-pads.svg",
+        diagram: aedPadsSvg,
         content: `1. Turn on the AED and follow the voice instructions\n2. Place pads: one below the right collarbone, another under the left armpit\n3. Do NOT touch the victim while the AED is analyzing\n4. If it indicates a shock: make sure no one is touching the victim and press the button\n5. Resume CPR immediately after the shock\n6. Continue until professional help arrives`,
       },
     ],
@@ -88,7 +100,7 @@ export const knowledgeBase: KBArticle[] = [
       },
       {
         title: "Improvised immobilization",
-        diagramImage: "/guides/splint.svg",
+        diagram: splintSvg,
         content: `Materials: Branches, magazines, cardboard, rigid backpacks, cloth, belts.\n\n1. Do NOT attempt to realign the bone\n2. Immobilize the joint ABOVE and BELOW the fracture\n3. Pad between splint and skin\n4. Check distal circulation (pulse, color, sensation)\n5. Recheck every 15 min that it's not too tight`,
       },
     ],
@@ -142,7 +154,7 @@ export const knowledgeBase: KBArticle[] = [
       },
       {
         title: "Emergency water sources",
-        diagramImage: "/guides/solar-still.svg",
+        diagram: solarStillSvg,
         content: `PREFER: Rainwater, springs, flowing river water.\nAVOID: Stagnant water, puddles near industry, seawater without distillation.\n\nDew collection: Run absorbent cloth over grass at dawn, wring into a container.\nSolar condensation: Dig a hole, place a container in the center, cover with plastic, weigh down center with a stone. Water condenses and drips into the container.`,
       },
     ],
@@ -160,7 +172,7 @@ export const knowledgeBase: KBArticle[] = [
       },
       {
         title: "Ignition methods without matches",
-        diagramImage: "/guides/bow-drill.svg",
+        diagram: bowDrillSvg,
         content: `1. Flint and steel: Scrape with a knife to create sparks over tinder\n2. Lens: Concentrate sunlight with a magnifying glass, polished can bottom, or water bag\n3. Battery: Connect wires to + and - touching tinder with the contact\n4. Bow drill: Difficult method, requires practice. Soft dry wood + spindle + bow\n5. Emergency kit: Always carry a BIC lighter as backup`,
       },
     ],
@@ -174,12 +186,12 @@ export const knowledgeBase: KBArticle[] = [
     sections: [
       {
         title: "Orientation by the sun",
-        diagramImage: "/guides/shadow-stick.svg",
+        diagram: shadowStickSvg,
         content: `Northern Hemisphere:\n- The sun rises in the EAST and sets in the WEST\n- At noon, the shortest shadow points NORTH\n\nWatch method: Point the hour hand toward the sun. The midpoint between the hand and 12 indicates SOUTH.\n\nShadow method: Stick a vertical pole in the ground. Mark the tip of the shadow. Wait 15 min. Mark the new position. The line between both marks runs East-West.`,
       },
       {
         title: "Nighttime orientation",
-        diagramImage: "/guides/north-star.svg",
+        diagram: `<div class="space-y-3">${northStarSvg}${southernCrossSvg}</div>`,
         content: `North Star (Northern Hemisphere):\n1. Find the Big Dipper (ladle shape)\n2. The two stars at the edge of the dipper point to the North Star\n3. The North Star is above North\n\nSouthern Cross (Southern Hemisphere):\n1. Extend the long axis of the cross 4.5 times\n2. Drop straight down to the horizon: that point is SOUTH`,
       },
     ],
@@ -233,7 +245,7 @@ export const knowledgeBase: KBArticle[] = [
       },
       {
         title: "Signal mirror",
-        diagramImage: "/guides/signal-mirror.svg",
+        diagram: signalMirrorSvg,
         content: `A mirror flash can be seen 50+ km away on a clear day.\n\n1. Hold the mirror near your eye\n2. Extend your other hand with fingers in a V toward the target\n3. Move the mirror until the flash appears between your fingers\n4. Make rapid flashes (3 flashes = SOS)\n\nWithout a mirror: CD, aluminum foil, phone screen, any reflective surface.`,
       },
     ],
@@ -249,7 +261,7 @@ export const knowledgeBase: KBArticle[] = [
     sections: [
       {
         title: "Step-by-step construction",
-        diagramImage: "/guides/a-frame.svg",
+        diagram: aFrameSvg,
         content: `Estimated time: 1-2 hours | Capacity: 1-2 people\n\n1. Find two trees 2.5m apart or drive Y-shaped stakes into the ground\n2. Place a horizontal ridgepole between the supports at 1m height\n3. Lean long branches at a 45° angle on both sides\n4. Space branches every 20-30 cm\n5. Cover with layers of leaves, pine branches, bark (bottom to top like shingles)\n6. Final layer: more branches on top to prevent wind from lifting the covering\n\nIMPORTANT: The entrance should face away from the prevailing wind.`,
       },
       {
