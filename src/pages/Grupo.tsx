@@ -180,9 +180,9 @@ export default function Grupo() {
                         {hasValidLocation ? (
                           <button
                             onClick={(e) => goToLocation(e, entry.latitude!, entry.longitude!)}
-                            className="text-sm text-muted-foreground font-mono flex items-center gap-1 mt-0.5 hover:text-primary transition-colors"
+                            className="text-[11px] text-muted-foreground font-mono flex items-center gap-1 mt-0.5 hover:text-primary transition-colors"
                           >
-                            <MapPin className="h-4 w-4 shrink-0 text-primary" />
+                            <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
                             {entry.latitude!.toFixed(4)}, {entry.longitude!.toFixed(4)}
                           </button>
                         ) : (
