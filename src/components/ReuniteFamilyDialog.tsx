@@ -62,7 +62,7 @@ export function ReuniteFamilyDialog({ displayName, dependents }: Props) {
       <DialogTrigger asChild>
         <Button size="sm" className="bg-critical/70 flex-1 text-white">
           <Bell className="h-4 w-4 mr-1" />
-          Reunite Family
+          Reunite
         </Button>
       </DialogTrigger>
       <DialogContent className="bg-card sm:max-w-md max-h-[90vh] overflow-y-auto">
