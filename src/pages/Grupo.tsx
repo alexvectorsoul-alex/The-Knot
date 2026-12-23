@@ -172,8 +172,10 @@ export default function Grupo() {
                         </p>
                         <p className="text-[11px] text-muted-foreground">
                           {entry.lastCheckIn ? `Check-in · ${formatWhen(entry.lastCheckIn)}` : "No check-in yet"}
-                          {isActiveNow(entry.lastSeen) && <span className="text-safe ml-2">● active now</span>}
                         </p>
+                        {isActiveNow(entry.lastSeen) && (
+                          <p className="text-[11px] text-safe whitespace-nowrap">● active now</p>
+                        )}
                       </div>
 
                       <div className="flex flex-col justify-center items-center gap-2">
