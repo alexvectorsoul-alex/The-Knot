@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 const update = vi.fn();
-const invoke = vi.fn(() => Promise.resolve({ data: null, error: null }));
+const invoke = vi.fn((..._args: unknown[]) => Promise.resolve({ data: null, error: null }));
 const eq = vi.fn();
 
 vi.mock("@/integrations/supabase/client", () => ({

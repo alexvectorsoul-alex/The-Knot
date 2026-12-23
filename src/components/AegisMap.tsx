@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useMapMarkers, type MarkerCategory } from "@/hooks/useMapMarkers";
+import { formatWhen, STALE_POSITION_MS } from "@/lib/timeAgo";
 import { usePodLocations } from "@/hooks/useLocationSharing";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -51,7 +52,7 @@ function poiIcon(type: string) {
   });
 }
 
-function memberIcon(status: string | null | undefined) {
+function memberIcon(status: string | null | undefined, stale = false) {
   const color = status === "ok" ? "#22c55e" : status === "help" ? "#eab308" : status === "critical" ? "#ef4444" : "#9ca3af";
   return L.divIcon({
     className: "",
@@ -60,6 +61,8 @@ function memberIcon(status: string | null | undefined) {
         width: 28px; height: 28px; border-radius: 9999px;
         background: ${color};
         display: flex; align-items: center; justify-content: center;
+        opacity: ${stale ? 0.45 : 1};
+        ${stale ? "border: 2px dashed #ffffff;" : ""}
       ">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
@@ -70,6 +73,12 @@ function memberIcon(status: string | null | undefined) {
     iconSize: [28, 28],
     iconAnchor: [14, 14],
   });
+}
+
+function isStale(iso: string | null | undefined) {
+  if (!iso) return true;
+  const t = new Date(iso).getTime();
+  return Number.isNaN(t) || Date.now() - t > STALE_POSITION_MS;
 }
 
 function pendingIcon() {
@@ -277,7 +286,7 @@ export default function AegisMap({ heightClass = "h-48", focusPoint }: Props) {
             ))}
             {podMembers.map((member) => (
               member.latitude && member.longitude && (
-                <Marker key={member.id} position={[member.latitude, member.longitude]} icon={memberIcon(member.status)} />
+                <Marker key={member.id} position={[member.latitude, member.longitude]} icon={memberIcon(member.status, isStale(member.location_updated_at))} />
               )
             ))}
           </MapContainer>
@@ -326,9 +335,19 @@ export default function AegisMap({ heightClass = "h-48", focusPoint }: Props) {
 
               {podMembers.map((member) => (
                 member.latitude && member.longitude && (
-                  <Marker key={member.id} position={[member.latitude, member.longitude]} icon={memberIcon(member.status)}>
+                  <Marker key={member.id} position={[member.latitude, member.longitude]} icon={memberIcon(member.status, isStale(member.location_updated_at))}>
                     <Popup>
                       <span style={{ fontWeight: 600 }}>{member.display_name}</span>
+                      <br />
+                      <span style={{ fontSize: 12 }}>
+                        Checked in here · {formatWhen(member.location_updated_at) ?? "time unknown"}
+                      </span>
+                      {isStale(member.location_updated_at) && (
+                        <>
+                          <br />
+                          <span style={{ fontSize: 11, opacity: 0.7 }}>Last known position, may be out of date</span>
+                        </>
+                      )}
                     </Popup>
                   </Marker>
                 )

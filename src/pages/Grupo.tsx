@@ -11,7 +11,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { type StatusType } from "@/lib/store";
 import { useMembers } from "@/hooks/useMembers";
 import { useActivityLog } from "@/hooks/useActivityLog";
-import { timeAgo } from "@/lib/timeAgo";
+import { formatWhen, isActiveNow, timeAgo } from "@/lib/timeAgo";
 import { useLocalUser } from "@/hooks/useLocalUser";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
@@ -170,9 +170,10 @@ export default function Grupo() {
                           {name}
                           {isCurrentUser && <span className="text-primary text-xs ml-2">(You)</span>}
                         </p>
-                        {entry.lastSeen && (
-                          <p className="text-[11px] text-muted-foreground">Seen {timeAgo(entry.lastSeen)}</p>
-                        )}
+                        <p className="text-[11px] text-muted-foreground">
+                          {entry.lastCheckIn ? `Check-in · ${formatWhen(entry.lastCheckIn)}` : "No check-in yet"}
+                          {isActiveNow(entry.lastSeen) && <span className="text-safe ml-2">● active now</span>}
+                        </p>
                       </div>
 
                       <div className="flex flex-col justify-center items-center gap-2">
