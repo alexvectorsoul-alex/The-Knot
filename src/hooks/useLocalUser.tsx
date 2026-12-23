@@ -1,6 +1,7 @@
 import { createContext, useContext, ReactNode, useCallback, useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { notifyKnotAlert } from "@/lib/push";
 import type { StatusType } from "@/lib/store";
 import { enqueueAction } from "@/lib/syncQueue";
 
@@ -217,6 +218,7 @@ export function LocalUserProvider({ children }: { children: ReactNode }) {
         .update({ status, last_check_in: new Date().toISOString() })
         .eq("user_id", authUser.id);
       if (error) throw error;
+      notifyKnotAlert(status);
       await refetchMember();
     } catch {
       enqueueAction("update_status", { userId: authUser.id, status });
@@ -233,6 +235,7 @@ export function LocalUserProvider({ children }: { children: ReactNode }) {
         .update({ latitude: lat, longitude: lng, location_updated_at: new Date().toISOString(), status, last_check_in: new Date().toISOString() })
         .eq("user_id", authUser.id);
       if (error) throw error;
+      notifyKnotAlert(status);
       await refetchMember();
       return { error: null };
     } catch {

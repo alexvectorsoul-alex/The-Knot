@@ -1,9 +1,10 @@
 // Push alerts for a Knot.
 // GET  -> { publicKey }   the VAPID public key browsers subscribe with.
-// POST { user_id }        called by the database trigger when a member switches
-//                         to HELP or CRITICAL. Everything else is re-read from the
-//                         database, so a forged call can only repeat a real, recent
-//                         alert, and repeats within 2 minutes are dropped.
+// POST                    called by the app right after the signed-in user switches
+//                         to HELP or CRITICAL. The user comes from their token and
+//                         everything else is re-read from the database, so a call can
+//                         only announce the caller's own real alert; repeats within
+//                         2 minutes are dropped.
 // The VAPID key pair is created here on first use and kept in a server-only table:
 // the private key never leaves the backend.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -40,8 +41,11 @@ Deno.serve(async (req) => {
     if (req.method === "GET") return json({ publicKey: keys.public_key });
     if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
-    const { user_id } = await req.json().catch(() => ({}));
-    if (typeof user_id !== "string" || !/^[0-9a-f-]{36}$/i.test(user_id)) return json({ error: "bad request" }, 400);
+    const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+    if (!token) return json({ error: "Not authenticated" }, 401);
+    const { data: { user }, error: userError } = await admin.auth.getUser(token);
+    if (userError || !user) return json({ error: "Not authenticated" }, 401);
+    const user_id = user.id;
 
     const { data: member } = await admin
       .from("members")
@@ -49,7 +53,7 @@ Deno.serve(async (req) => {
       .eq("user_id", user_id)
       .maybeSingle();
     if (!member || (member.status !== "help" && member.status !== "critical")) return json({ sent: 0, reason: "no alert" });
-    if (!member.last_check_in || Date.now() - new Date(member.last_check_in).getTime() > 3 * 60 * 1000) {
+    if (!member.last_check_in || Date.now() - new Date(member.last_check_in).getTime() > 30 * 60 * 1000) {
       return json({ sent: 0, reason: "not recent" });
     }
 

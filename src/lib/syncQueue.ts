@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { notifyKnotAlert } from "@/lib/push";
 
 export type QueuedActionType =
   | "update_status"
@@ -73,6 +74,7 @@ async function executeAction(action: QueuedAction, idMap: Record<string, string>
         .update({ status: p.status, last_check_in: action.createdAt })
         .eq("user_id", p.userId);
       if (error) throw error;
+      notifyKnotAlert(p.status);
       return {};
     }
 
@@ -88,6 +90,7 @@ async function executeAction(action: QueuedAction, idMap: Record<string, string>
         })
         .eq("user_id", p.userId);
       if (error) throw error;
+      notifyKnotAlert(p.status);
       return {};
     }
 
