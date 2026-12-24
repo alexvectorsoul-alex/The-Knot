@@ -117,7 +117,7 @@ async function executeAction(action: QueuedAction, idMap: Record<string, string>
     case "add_supply": {
       const { data, error } = await supabase
         .from("supplies")
-        .insert({ user_id: p.userId, name: p.name, category: p.category, need: p.need, unit: p.unit, have: 0, acquired: false })
+        .insert({ user_id: p.userId, holder_id: p.holderId ?? null, name: p.name, category: p.category, need: p.need, unit: p.unit, have: 0, acquired: false })
         .select()
         .single();
       if (error) throw error;

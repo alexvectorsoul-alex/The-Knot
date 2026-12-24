@@ -120,7 +120,7 @@ export function useSupplies() {
     }
   }, []);
 
-  const addSupply = useCallback(async (item: { name: string; category: SupplyCategory; need: number; unit: string }) => {
+  const addSupply = useCallback(async (item: { name: string; category: SupplyCategory; need: number; unit: string; holderId?: string | null }) => {
     if (!user?.knotId || !authUser) return { error: new Error("No knot") };
 
     try {
@@ -128,6 +128,7 @@ export function useSupplies() {
         .from("supplies")
         .insert({
           user_id: authUser.id,
+          holder_id: item.holderId && item.holderId !== authUser.id ? item.holderId : null,
           name: item.name,
           category: item.category,
           need: item.need,
@@ -153,6 +154,7 @@ export function useSupplies() {
       const optimistic: Supply = {
         id: tempId,
         user_id: authUser.id,
+        holder_id: item.holderId && item.holderId !== authUser.id ? item.holderId : null,
         name: item.name,
         category: item.category,
         need: item.need,
@@ -171,6 +173,7 @@ export function useSupplies() {
       enqueueAction("add_supply", {
         tempId,
         userId: authUser.id,
+        holderId: item.holderId && item.holderId !== authUser.id ? item.holderId : null,
         name: item.name,
         category: item.category,
         need: item.need,
@@ -180,7 +183,7 @@ export function useSupplies() {
     }
   }, [user?.knotId, authUser]);
 
-  const updateSupply = useCallback(async (id: string, changes: Partial<Pick<Supply, "have" | "need" | "acquired">>) => {
+  const updateSupply = useCallback(async (id: string, changes: Partial<Pick<Supply, "have" | "need" | "acquired" | "holder_id">>) => {
     setSupplies((prev) => {
       const next = prev.map((s) => (s.id === id ? { ...s, ...changes } : s));
       if (user?.knotId) saveCachedSupplies(user.knotId, next);

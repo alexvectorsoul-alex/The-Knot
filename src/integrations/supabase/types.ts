@@ -235,6 +235,7 @@ export type Database = {
           category: Database["public"]["Enums"]["supply_category"]
           created_at: string | null
           have: number
+          holder_id: string | null
           id: string
           name: string
           need: number
@@ -247,6 +248,7 @@ export type Database = {
           category: Database["public"]["Enums"]["supply_category"]
           created_at?: string | null
           have?: number
+          holder_id?: string | null
           id?: string
           name: string
           need?: number
@@ -258,6 +260,7 @@ export type Database = {
           category?: Database["public"]["Enums"]["supply_category"]
           created_at?: string | null
           have?: number
+          holder_id?: string | null
           id?: string
           name?: string
           need?: number
@@ -335,6 +338,7 @@ export type Database = {
         | "Energy"
         | "Tools"
         | "Communications"
+        | "Other"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -471,6 +475,7 @@ export const Constants = {
         "Energy",
         "Tools",
         "Communications",
+        "Other",
       ],
     },
   },
