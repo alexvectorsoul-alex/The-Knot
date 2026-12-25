@@ -226,3 +226,18 @@ dialog.player button { position: absolute; top: -44px; right: 0; background: #ff
   footer { padding: 40px 20px; margin-top: 64px; }
   footer img { width: 140px; }
 }
+
+/* Hero: same look as the YouTube banner (white to yellow, Siena standing on the bottom edge) */
+.hero.glow {
+  background:
+    radial-gradient(50% 55% at 74% 105%, rgba(255, 251, 0, 1), rgba(255, 251, 0, 0) 100%),
+    linear-gradient(100deg, #fff 18%, #fffde0 40%, #fff57a 75%, #fffb00 100%);
+}
+.hero .siena { filter: drop-shadow(18px 20px 24px rgba(60, 40, 0, .15)); }
+@media (max-width: 860px) {
+  .hero.glow {
+    background:
+      radial-gradient(90% 40% at 50% 100%, rgba(255, 251, 0, 1), rgba(255, 251, 0, 0) 100%),
+      linear-gradient(175deg, #fff 22%, #fffde0 45%, #fff57a 78%, #fffb00 100%);
+  }
+}
