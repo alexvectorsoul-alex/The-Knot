@@ -20,6 +20,7 @@ const Config = lazy(() => import("@/pages/Config"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 import { SyncProvider } from "@/hooks/useSyncQueue";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { AccessGate } from "@/components/AccessGate";
 const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
 const Privacy = lazy(() => import("@/pages/Privacy"));
 
@@ -39,7 +40,7 @@ function Gate({ children }: { children: React.ReactNode }) {
 
   if (!isAuthenticated) return <Navigate to="/auth" replace />;
   if (!isSetup) return <Navigate to="/setup" replace />;
-  return <>{children}</>;
+  return <AccessGate>{children}</AccessGate>;
 }
 
 function Loading() {

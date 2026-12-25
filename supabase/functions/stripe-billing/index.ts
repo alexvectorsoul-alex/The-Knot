@@ -86,7 +86,8 @@ Deno.serve(async (req) => {
       customer: customerId,
       line_items: [{ price: price.id, quantity: 1 }],
       client_reference_id: knot.id,
-      subscription_data: { metadata: { knot_id: knot.id, user_id: user.id } },
+      // 7 days free the first time a Knot subscribes
+      subscription_data: { metadata: { knot_id: knot.id, user_id: user.id }, ...(sub ? {} : { trial_period_days: 7 }) },
       allow_promotion_codes: true,
       success_url: `${base}/config?billing=success`,
       cancel_url: `${base}/config?billing=cancel`,

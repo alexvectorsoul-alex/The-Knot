@@ -13,12 +13,15 @@ type Membership = {
 };
 
 const ACTIVE = ["active", "trialing", "past_due"];
+const PAYWALL_FROM = new Date("2027-01-01T00:00:00+01:00").getTime();
 
 export function MembershipCard({ knotId, isCreator }: { knotId: string; isCreator: boolean }) {
   const { toast } = useToast();
   const [membership, setMembership] = useState<Membership | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  const [comped, setComped] = useState(false);
+  const paywallLive = Date.now() >= PAYWALL_FROM;
 
   useEffect(() => {
     let cancelled = false;
@@ -32,6 +35,9 @@ export function MembershipCard({ knotId, isCreator }: { knotId: string; isCreato
           if (!cancelled) { setMembership(data); setLoaded(true); }
         });
     load();
+    supabase.rpc("my_knot_access" as never).then(({ data }) => {
+      if (!cancelled && data) setComped(!!(data as { comped?: boolean }).comped);
+    });
 
     // Coming back from Stripe Checkout: the webhook may need a few seconds
     const params = new URLSearchParams(window.location.search);
@@ -100,7 +106,11 @@ export function MembershipCard({ knotId, isCreator }: { knotId: string; isCreato
         ) : isCreator ? (
           <>
             <p className="text-xs text-foreground px-2">
-              During the beta, The Knot is free. You can already choose a plan: it covers you and up to 10 invited people.
+              {comped
+                ? "Founder Knot: free forever, thank you for being here from the start. You can still subscribe to support The Knot."
+                : paywallLive
+                  ? "Try The Knot free for 7 days, then choose monthly or yearly. It covers you and up to 10 invited people."
+                  : "During the beta, The Knot is free. You can already choose a plan: 7 days free, and it covers you and up to 10 invited people."}
             </p>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="outline" className="flex-col h-auto py-3" onClick={() => go("checkout", "month")} disabled={!!busy}>
