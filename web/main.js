@@ -21,7 +21,7 @@ document.querySelectorAll(".card[data-video]").forEach(card => {
   preview.muted = true;
   preview.playsInline = true;
   preview.preload = "metadata";
-  preview.src = src + "#t=4.5";
+  preview.src = src + "#t=9";
   preview.setAttribute("aria-hidden", "true");
   preview.addEventListener("loadedmetadata", () => {
     const dur = card.querySelector(".dur");
