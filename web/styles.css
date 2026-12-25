@@ -70,7 +70,7 @@ section.block { padding: 88px 80px 0; }
 .hero h1 { font-size: 34px; font-weight: 600; position: relative; z-index: 1; }
 .hero .lede { font-size: 20px; color: var(--muted); max-width: 430px; position: relative; z-index: 1; }
 .hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1; }
-.hero .siena { position: absolute; right: -60px; bottom: 0; height: 100%; width: auto; max-width: none; pointer-events: none; }
+.hero .siena { position: absolute; right: -60px; bottom: 0; width: min(62%, 760px); height: auto; max-width: none; pointer-events: none; }
 
 /* ---------- Intro ---------- */
 .intro .row { display: flex; gap: 60px; justify-content: space-between; }
@@ -182,7 +182,10 @@ dialog.player button { position: absolute; top: -44px; right: 0; background: #ff
   section.block, .hero, footer { padding-left: 48px; padding-right: 48px; }
   .steps { grid-template-columns: repeat(2, 1fr); }
   .principles { grid-template-columns: repeat(2, 1fr); }
-  .hero .siena { right: -140px; opacity: .95; }
+  .hero .siena { right: -30px; width: 50%; }
+  .hero .mark { width: 320px; }
+  .hero .lede { max-width: 360px; }
+  .hero h1 { font-size: 28px; max-width: 360px; }
 }
 
 @media (max-width: 860px) {
