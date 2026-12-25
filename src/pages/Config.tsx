@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { InstallAppCard } from "@/components/ui/InstallAppCard";
 import { AlertsCard } from "@/components/AlertsCard";
+import { MembershipCard } from "@/components/MembershipCard";
 import { disablePush } from "@/lib/push";
 
 export default function Config() {
@@ -149,6 +150,8 @@ export default function Config() {
             <p className="text-xs text-foreground px-2">Share this code so others can join your Knot.</p>
           </CardContent>
         </Card>
+
+        {creatorKnown && user.knotId && <MembershipCard knotId={user.knotId} isCreator={isCreator} />}
 
         {/* Leave Knot (everyone except the creator) */}
         {creatorKnown && !isCreator && (
