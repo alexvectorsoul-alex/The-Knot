@@ -1,5 +1,5 @@
 // The app's address. Change it here once app.the-knot.xyz points to the app.
-const APP_URL = "https://the-knot-zeta.vercel.app";
+const APP_URL = "https://app.the-knot.xyz";
 
 document.querySelectorAll("[data-app]").forEach(a => { a.href = APP_URL; });
 document.querySelectorAll("[data-app-path]").forEach(a => { a.href = APP_URL + a.dataset.appPath; });
