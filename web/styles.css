@@ -241,3 +241,7 @@ dialog.player button { position: absolute; top: -44px; right: 0; background: #ff
       linear-gradient(175deg, #fff 22%, #fffde0 45%, #fff57a 78%, #fffb00 100%);
   }
 }
+
+/* App buttons before the public launch (2 February 2027) */
+.btn.soon { cursor: default; opacity: .75; }
+.btn.soon:hover { transform: none; }

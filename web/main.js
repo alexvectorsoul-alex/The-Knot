@@ -1,7 +1,18 @@
 // The app's address. Change it here once app.the-knot.xyz points to the app.
 const APP_URL = "https://app.the-knot.xyz";
 
-document.querySelectorAll("[data-app]").forEach(a => { a.href = APP_URL; });
+// Public launch: until then the app buttons say "Available 2 February" and do not open the app.
+// From the launch moment they turn into "Open the app" by themselves, with no new deploy.
+const LAUNCH = new Date("2027-02-02T00:00:00+01:00").getTime();
+if (Date.now() >= LAUNCH) {
+  document.querySelectorAll("[data-app]").forEach(a => {
+    a.href = APP_URL;
+    a.textContent = "Open the app →";
+    a.classList.remove("soon");
+    a.removeAttribute("aria-disabled");
+  });
+  document.querySelectorAll("[data-launch-note]").forEach(p => { p.textContent = "Every plan starts with 7 days free."; });
+}
 document.querySelectorAll("[data-app-path]").forEach(a => { a.href = APP_URL + a.dataset.appPath; });
 
 // Close the mobile menu after choosing a section
