@@ -218,7 +218,7 @@ dialog.player button { position: absolute; top: -44px; right: 0; background: #ff
   .banner h2 { font-size: 36px; white-space: normal; }
   .banner h2 span { font-size: 26px; }
   .banner p { font-size: 16px; }
-  .steps, .plans, .grid3, .principles, .help { grid-template-columns: minmax(0, 1fr); }
+  .steps, .plans, .plans.two, .grid3, .principles, .help { grid-template-columns: minmax(0, 1fr); }
   .plan .price { font-size: 30px; }
   .privacy { padding: 28px 24px; }
   .privacy h3 { font-size: 24px; }
