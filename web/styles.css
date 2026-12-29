@@ -252,7 +252,8 @@ dialog.player button { position: absolute; top: -44px; right: 0; background: #ff
 .hero .mark { width: clamp(300px, 30vw, 440px); }
 .hero h1 { font-size: clamp(26px, 2.4vw, 36px); max-width: 15em; }
 .hero .lede { font-size: clamp(17px, 1.45vw, 21px); max-width: 23em; }
-.hero .mark, .hero h1, .hero .lede, .hero .ctas { max-width: min(38%, 440px); }
+.hero .mark, .hero h1, .hero .lede { max-width: min(38%, 440px); }
+.hero .ctas { max-width: 48%; }
 .hero .mark { max-width: min(38%, 420px); }
 .hero .siena {
   position: absolute; right: -5%; bottom: 0; top: auto;
@@ -265,7 +266,8 @@ dialog.player button { position: absolute; top: -44px; right: 0; background: #ff
   .hero .mark { width: 260px; }
   .hero h1 { font-size: 24px; }
   .hero .lede { font-size: 16px; }
-  .hero .mark, .hero h1, .hero .lede, .hero .ctas { max-width: 40%; }
+  .hero .mark, .hero h1, .hero .lede { max-width: 40%; }
+  .hero .ctas { max-width: 50%; }
 }
 /* Tablet portrait: Siena large under the text */
 @media (max-width: 860px) {
