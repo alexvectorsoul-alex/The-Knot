@@ -1,4 +1,4 @@
-/* Push alerts for The Knot. Loaded into the generated service worker with importScripts. */
+/* Push alerts for Bond Knot. Loaded into the generated service worker with importScripts. */
 self.addEventListener("push", (event) => {
   let data = {};
   try {
@@ -6,7 +6,7 @@ self.addEventListener("push", (event) => {
   } catch (e) {
     data = { body: event.data ? event.data.text() : "" };
   }
-  const title = data.title || "The Knot";
+  const title = data.title || "Bond Knot";
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "Someone in your Knot needs you.",
@@ -14,8 +14,8 @@ self.addEventListener("push", (event) => {
       renotify: true,
       requireInteraction: !!data.critical,
       vibrate: data.critical ? [300, 120, 300, 120, 300, 120, 600] : [250, 120, 250],
-      icon: "/icon-192-v2.png",
-      badge: "/icon-192-v2.png",
+      icon: "/icon-192-v3.png",
+      badge: "/icon-192-v3.png",
       data: { url: data.url || "/" },
     }),
   );

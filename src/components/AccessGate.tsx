@@ -31,7 +31,7 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 gap-6">
-      <img className="max-w-52" src="/LOGO.png" alt="The Knot" />
+      <img className="max-w-52" src="/logo-bk.png" alt="Bond Knot" />
       <div className="w-full max-w-sm space-y-4">
         <p className="text-sm text-foreground text-center">
           {isCreator

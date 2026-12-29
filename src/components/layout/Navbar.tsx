@@ -7,7 +7,7 @@ export function Navbar() {
       <header className="z-40 flex items-center justify-between p-4">
         
       <NavLink to="/" >
-        <img className="w-36" src="/LOGO.png" alt="The Knot" />
+        <img className="w-36" src="/logo-bk.png" alt="Bond Knot" />
       </NavLink>
         
       <NavLink

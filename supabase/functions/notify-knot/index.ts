@@ -100,10 +100,10 @@ Deno.serve(async (req) => {
 
       const critical = member.status === "critical";
       payload = JSON.stringify({
-        title: critical ? "CRITICAL · The Knot" : "NEEDS HELP · The Knot",
+        title: critical ? "CRITICAL · Bond Knot" : "NEEDS HELP · Bond Knot",
         body: critical
           ? `${member.display_name} is in a critical state. If their life may be in danger, call 112.`
-          : `${member.display_name} needs help. Open The Knot to see where they checked in.`,
+          : `${member.display_name} needs help. Open Bond Knot to see where they checked in.`,
         tag: `knot-alert-${member.user_id}`,
         critical,
         url: "/",
@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
     const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").in("user_id", ids);
     if (!subs?.length) return json({ sent: 0, members: ids.length });
 
-    webpush.setVapidDetails("mailto:support@the-knot.xyz", keys.public_key, keys.private_key);
+    webpush.setVapidDetails("mailto:support@bond-knot.com", keys.public_key, keys.private_key);
     let sent = 0;
     await Promise.all(
       subs.map(async (s) => {

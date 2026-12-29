@@ -25,9 +25,9 @@ export function AlertsCard() {
         setOn(true);
         toast({ title: "Alerts on", description: "You'll be notified if someone in your Knot needs help, even with the app closed." });
       } else if (r.reason === "denied") {
-        toast({ title: "Notifications are blocked", description: "Allow notifications for The Knot in your phone or browser settings, then try again." });
+        toast({ title: "Notifications are blocked", description: "Allow notifications for Bond Knot in your phone or browser settings, then try again." });
       } else if (r.reason === "ios-install") {
-        toast({ title: "Add The Knot to your Home Screen first", description: "On iPhone, alerts only work in the installed app." });
+        toast({ title: "Add Bond Knot to your Home Screen first", description: "On iPhone, alerts only work in the installed app." });
       } else {
         toast({ title: "Couldn't turn on alerts", description: "Please try again in a moment." });
       }
@@ -57,7 +57,7 @@ export function AlertsCard() {
           <p className="text-xs text-warning">This browser doesn't support notifications. Try Chrome, or install the app.</p>
         ) : needsInstall ? (
           <p className="text-xs text-warning">
-            On iPhone, add The Knot to your Home Screen (Share → Add to Home Screen) and open it from there to turn on alerts.
+            On iPhone, add Bond Knot to your Home Screen (Share → Add to Home Screen) and open it from there to turn on alerts.
           </p>
         ) : on ? (
           <Button variant="outline" className="w-full justify-start" onClick={turnOff} disabled={busy}>

@@ -17,18 +17,18 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       registerType: "autoUpdate",
       manifest: {
-        name: "The Knot",
-        short_name: "The Knot",
+        name: "Bond Knot",
+        short_name: "Bond Knot",
         description: "Survival coordination for your group",
         theme_color: "#000000",
         background_color: "#000000",
         display: "standalone",
         start_url: "/",
         icons: [
-          { src: "/icon-192-v2.png", sizes: "192x192", type: "image/png", purpose: "any" },
-          { src: "/icon-192-v2.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
-          { src: "/icon-512-v2.png", sizes: "512x512", type: "image/png", purpose: "any" },
-          { src: "/icon-512-v2.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: "/icon-192-v3.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "/icon-192-v3.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
+          { src: "/icon-512-v3.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "/icon-512-v3.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
         shortcuts: [
       {
@@ -36,33 +36,33 @@ export default defineConfig(({ mode }) => ({
         short_name: "OK",
         description: "Quickly report you're okay",
         url: "/?quickstatus=ok",
-        icons: [{ src: "/icon-192-v2.png", sizes: "192x192" }],
+        icons: [{ src: "/icon-192-v3.png", sizes: "192x192" }],
       },
       {
         name: "Need Help",
         short_name: "Help",
         description: "Quickly signal you need help",
         url: "/?quickstatus=help",
-        icons: [{ src: "/icon-192-v2.png", sizes: "192x192" }],
+        icons: [{ src: "/icon-192-v3.png", sizes: "192x192" }],
       },
       {
         name: "Critical",
         short_name: "Critical",
         description: "Quickly signal a critical emergency",
         url: "/?quickstatus=critical",
-        icons: [{ src: "/icon-192-v2.png", sizes: "192x192" }],
+        icons: [{ src: "/icon-192-v3.png", sizes: "192x192" }],
       },
     ],
   screenshots: [
     {
-      src: "/icon-512-v2.png",
+      src: "/icon-512-v3.png",
       sizes: "512x512",
       type: "image/png",
       form_factor: "wide",
       label: "Desktop Screenshot"
     },
     {
-      src: "/icon-512-v2.png",
+      src: "/icon-512-v3.png",
       sizes: "512x512",
       type: "image/png",
       form_factor: "narrow",

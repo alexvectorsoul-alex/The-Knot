@@ -59,7 +59,7 @@ export default function KnotSetup() {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
 
-      <img className="max-w-52" src="/LOGO.png" />
+      <img className="max-w-52" src="/logo-bk.png" alt="Bond Knot" />
 
       {mode === "choose" && (
         <Card className="w-full max-w-sm tactical-border">

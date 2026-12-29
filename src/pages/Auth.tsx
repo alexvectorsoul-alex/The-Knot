@@ -62,7 +62,7 @@ export default function Auth() {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
       
-      <img className="max-w-52" src="/LOGO.png" alt="The Knot" />
+      <img className="max-w-52" src="/logo-bk.png" alt="Bond Knot" />
 
       <Card className="w-full max-w-sm tactical-border">
         <CardHeader className="pb-4">
@@ -79,7 +79,7 @@ export default function Auth() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="operator@Theknot.net"
+                placeholder="you@example.com"
                 autoComplete="email"
                 required
                 className="bg-secondary border-border"

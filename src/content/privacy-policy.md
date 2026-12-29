@@ -1,15 +1,15 @@
-# The Knot – Privacy Policy
+# Bond Knot – Privacy Policy
 
 ## 1. Who we are
 
-The Knot (the "App") is operated by **DBOND, S.A. de C.V.** ("DBOND", "we", "us"), which is the data controller (*responsable*) of your personal data. This Privacy Policy is also our Privacy Notice (*Aviso de Privacidad Integral*) under Mexico's Federal Law on the Protection of Personal Data Held by Private Parties of 2025 (LFPDPPP).
+Bond Knot (the "App") is operated by **DBOND, S.A. de C.V.** ("DBOND", "we", "us"), which is the data controller (*responsable*) of your personal data. This Privacy Policy is also our Privacy Notice (*Aviso de Privacidad Integral*) under Mexico's Federal Law on the Protection of Personal Data Held by Private Parties of 2025 (LFPDPPP).
 
 | Item | Details |
 | --- | --- |
 | Legal name | DBOND, Sociedad Anónima de Capital Variable |
 | Tax ID (RFC) | DBO220421KY0 |
 | Registered address | Avenida Napoleón No. 50, Int. 3, Col. Moderna, Benito Juárez, C.P. 03510, Ciudad de México, Mexico |
-| Privacy contact | support@the-knot.xyz |
+| Privacy contact | support@bond-knot.com |
 | Data Protection Officer / department | [Name or "Privacy Department"] |
 
 By downloading or using the App you acknowledge this Policy. Where the law requires your consent (for example, for precise geolocation), we ask for it separately and you can withdraw it at any time.
@@ -33,7 +33,7 @@ We collect only the data needed for the purposes in Section 4. We do not collect
 
 ## 3. Geolocation: what we share and how to turn it off
 
-**Important: when location is enabled, The Knot collects your device's location and may share it with other users and service providers as described below. Location is always optional, and you can turn it off at any time.**
+**Important: when location is enabled, Bond Knot collects your device's location and may share it with other users and service providers as described below. Location is always optional, and you can turn it off at any time.**
 
 **When we collect it.** We only access your location after you grant permission through your browser's permission prompt, and only when you tap a status button (OK, Need help or Critical) to check in with your Knot. We never collect location in the background or while the App is closed. If you deny permission, your status is sent without a location. The App can also read your location on your device to center the map on you, when you tap the locate button or if you have already allowed location; that position stays on your device and is not sent to us.
 
@@ -64,7 +64,7 @@ Primary purposes are necessary to provide the App. Secondary purposes are option
 | Customer support and service communications | Primary | Contract |
 | Security, fraud prevention and legal compliance | Primary | Legal obligation; legitimate interests |
 
-**Refusing secondary purposes.** The App currently has no secondary purposes: no analytics, marketing or advertising. If we ever add one, it stays off until you agree, and you can refuse it by emailing support@the-knot.xyz with the subject "Opt out of secondary purposes". Under Mexican law you may do this at any time, including before you start using the App.
+**Refusing secondary purposes.** The App currently has no secondary purposes: no analytics, marketing or advertising. If we ever add one, it stays off until you agree, and you can refuse it by emailing support@bond-knot.com with the subject "Opt out of secondary purposes". Under Mexican law you may do this at any time, including before you start using the App.
 
 We do not make decisions based solely on automated processing that produce legal or similarly significant effects on you.
 
@@ -96,7 +96,7 @@ Everyone can access, correct and delete their data and withdraw consent. Dependi
 | California and other US states | Know, access, delete, correct, opt out of sale or sharing and targeted advertising, limit use of sensitive data (including precise geolocation), non-discrimination | California Privacy Protection Agency / state Attorney General |
 | Other countries | The rights your local law grants | Your local authority |
 
-**How to submit a request.** Email support@the-knot.xyz. Include:
+**How to submit a request.** Email support@bond-knot.com. Include:
 
 1. Your full name and the email linked to your account
 2. A copy of an ID, or verification through your account, to confirm your identity (or that of your legal representative)
@@ -123,7 +123,7 @@ The App uses no analytics or advertising SDKs, no tracking cookies and no advert
 
 ## 10. Children
 
-The App is not intended for anyone under 18 [or the minimum age you choose]. We do not knowingly collect data from minors. If we learn we have, we delete it. Parents or guardians can contact us at support@the-knot.xyz.
+The App is not intended for anyone under 18 [or the minimum age you choose]. We do not knowingly collect data from minors. If we learn we have, we delete it. Parents or guardians can contact us at support@bond-knot.com.
 
 ## 11. Changes to this Policy
 
@@ -131,10 +131,10 @@ We may update this Policy to reflect legal, technical or business changes. We wi
 
 ## 12. Contact and governing law
 
-Questions, requests or complaints: support@the-knot.xyz, or by post to DBOND, S.A. de C.V., Avenida Napoleón No. 50, Int. 3, Col. Moderna, Benito Juárez, C.P. 03510, Ciudad de México, Mexico.
+Questions, requests or complaints: support@bond-knot.com, or by post to DBOND, S.A. de C.V., Avenida Napoleón No. 50, Int. 3, Col. Moderna, Benito Juárez, C.P. 03510, Ciudad de México, Mexico.
 
 This Policy is governed by the laws of Mexico, without limiting the mandatory rights you have under the laws of your country of residence.
 
-**EU representative:** María Alejandra Maldonado (self-employed, Spain). Contact: support@the-knot.xyz.
+**EU representative:** María Alejandra Maldonado (self-employed, Spain). Contact: support@bond-knot.com.
 
 Last updated: December 18, 2026.

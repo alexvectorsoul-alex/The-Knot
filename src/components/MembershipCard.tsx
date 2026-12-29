@@ -85,7 +85,7 @@ export function MembershipCard({ knotId, isCreator }: { knotId: string; isCreato
             <div className="flex items-start gap-3 px-2">
               <Check className="h-4 w-4 text-safe shrink-0 mt-0.5" />
               <div className="text-sm">
-                <p>The Knot · {membership!.plan_interval === "year" ? "Yearly" : "Monthly"}</p>
+                <p>Bond Knot · {membership!.plan_interval === "year" ? "Yearly" : "Monthly"}</p>
                 {until && (
                   <p className="text-xs text-muted-foreground">
                     {membership!.cancel_at_period_end ? `Ends on ${until}` : `Renews on ${until}`}
@@ -107,10 +107,10 @@ export function MembershipCard({ knotId, isCreator }: { knotId: string; isCreato
           <>
             <p className="text-xs text-foreground px-2">
               {comped
-                ? "Founder Knot: free forever, thank you for being here from the start. You can still subscribe to support The Knot."
+                ? "Founder Knot: free forever, thank you for being here from the start. You can still subscribe to support Bond Knot."
                 : paywallLive
-                  ? "Try The Knot free for 7 days, then choose monthly or yearly. It covers you and up to 10 invited people."
-                  : "The Knot is free until 2 February. You can already choose a plan: 7 days free, and it covers you and up to 10 invited people."}
+                  ? "Try Bond Knot free for 7 days, then choose monthly or yearly. It covers you and up to 10 invited people."
+                  : "Bond Knot is free until 2 February. You can already choose a plan: 7 days free, and it covers you and up to 10 invited people."}
             </p>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="outline" className="flex-col h-auto py-3" onClick={() => go("checkout", "month")} disabled={!!busy}>

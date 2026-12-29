@@ -8,6 +8,7 @@ import Stripe from "npm:stripe@17.7.0";
 
 const PRODUCT_ID = Deno.env.get("STRIPE_PRODUCT_ID") ?? "prod_VsPBA1cTsku2FO"; // "The Knot"
 const ALLOWED_ORIGINS = [
+  "https://app.bond-knot.com",
   "https://app.the-knot.xyz",
   "https://the-knot-zeta.vercel.app",
   "http://localhost:8080",

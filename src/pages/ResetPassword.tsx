@@ -46,7 +46,7 @@ export default function ResetPassword() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
-      <img className="max-w-52" src="/LOGO.png" alt="The Knot" />
+      <img className="max-w-52" src="/logo-bk.png" alt="Bond Knot" />
       <Card className="w-full max-w-sm tactical-border">
         <CardHeader className="pb-4">
           <CardTitle className="text-center text-lg">NEW PASSWORD</CardTitle>

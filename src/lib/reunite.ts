@@ -45,7 +45,7 @@ export function buildReuniteMessage(displayName: string, point: MeetingPoint) {
     "",
     `${name}: ${mapsLink(point)}`,
     "",
-    "Sent with The Knot",
+    "Sent with Bond Knot",
   ].join("\n");
   return { subject: `Reunite: ${who} will meet you at ${name}`, body };
 }

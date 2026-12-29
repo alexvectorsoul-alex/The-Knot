@@ -1,5 +1,5 @@
-// The app's address. Change it here once app.the-knot.xyz points to the app.
-const APP_URL = "https://app.the-knot.xyz";
+// The app's address.
+const APP_URL = "https://app.bond-knot.com";
 
 // Public launch: until then the app buttons say "Available 2 February" and do not open the app.
 // From the launch moment they turn into "Open the app" by themselves, with no new deploy.
@@ -67,5 +67,5 @@ document.getElementById("ask").addEventListener("submit", e => {
   e.preventDefault();
   const q = document.getElementById("q").value.trim();
   if (!q) return;
-  window.location.href = `mailto:support@the-knot.xyz?subject=${encodeURIComponent("Question about The Knot")}&body=${encodeURIComponent(q)}`;
+  window.location.href = `mailto:support@bond-knot.com?subject=${encodeURIComponent("Question about Bond Knot")}&body=${encodeURIComponent(q)}`;
 });

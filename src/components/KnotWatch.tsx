@@ -58,10 +58,10 @@ function showSystemNotification(alert: KnotAlert) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   const body = alert.status === "critical" ? `${alert.name} is in a CRITICAL state` : `${alert.name} needs HELP`;
   navigator.serviceWorker?.ready
-    .then((reg) => reg.showNotification("The Knot", { body, tag: `knot-alert-${alert.userId}`, icon: "/icon-192-v2.png" }))
+    .then((reg) => reg.showNotification("Bond Knot", { body, tag: `knot-alert-${alert.userId}`, icon: "/icon-192-v3.png" }))
     .catch(() => {
       try {
-        new Notification("The Knot", { body });
+        new Notification("Bond Knot", { body });
       } catch {
         // ignore
       }
