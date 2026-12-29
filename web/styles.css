@@ -95,6 +95,7 @@ section.block { padding: 88px 80px 0; }
 .step p { font-size: 16px; color: var(--muted); }
 h3.sub { font-size: 30px; font-weight: 600; margin-bottom: 40px; }
 .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.plans.two { grid-template-columns: repeat(2, 1fr); max-width: 860px; }
 .plan { background: var(--card); border-radius: 8px; padding: 28px; display: flex; flex-direction: column; gap: 12px; }
 .plan.main { background: var(--yellow-soft); }
 .plan .tag { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
