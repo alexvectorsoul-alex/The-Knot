@@ -66,9 +66,9 @@ section.block { padding: 88px 80px 0; }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; overflow: hidden; min-height: 664px; padding: 96px 80px; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
-.hero .mark { width: 442px; height: auto; max-width: 100%; position: relative; z-index: 1; }
-.hero h1 { font-size: 34px; font-weight: 600; position: relative; z-index: 1; }
-.hero .lede { font-size: 20px; color: var(--muted); max-width: 430px; position: relative; z-index: 1; }
+.hero .mark { width: 360px; height: auto; max-width: 100%; position: relative; z-index: 1; }
+.hero h1 { font-size: 30px; max-width: 380px; font-weight: 600; position: relative; z-index: 1; }
+.hero .lede { font-size: 19px; color: var(--muted); max-width: 380px; position: relative; z-index: 1; }
 .hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1; }
 .hero .siena { position: absolute; right: -60px; bottom: 0; width: min(62%, 760px); height: auto; max-width: none; pointer-events: none; }
 
@@ -183,9 +183,9 @@ dialog.player button { position: absolute; top: -44px; right: 0; background: #ff
   .steps { grid-template-columns: repeat(2, 1fr); }
   .principles { grid-template-columns: repeat(2, 1fr); }
   .hero .siena { right: -30px; width: 50%; }
-  .hero .mark { width: 320px; }
-  .hero .lede { max-width: 360px; }
-  .hero h1 { font-size: 28px; max-width: 360px; }
+  .hero .mark { width: 280px; }
+  .hero .lede { max-width: 320px; }
+  .hero h1 { font-size: 26px; max-width: 320px; }
 }
 
 @media (max-width: 860px) {
@@ -203,7 +203,7 @@ dialog.player button { position: absolute; top: -44px; right: 0; background: #ff
   .topbar .menu a { text-decoration: none; font-weight: 600; font-size: 17px; }
   section.block { padding: 64px 20px 0; }
   .hero { padding: 40px 20px 0; min-height: 0; gap: 18px; }
-  .hero .mark { width: 260px; }
+  .hero .mark { width: 230px; }
   .hero h1 { font-size: 26px; }
   .hero .lede { font-size: 17px; }
   .hero picture { order: 10; }
