@@ -15,6 +15,7 @@ import AegisMap from "@/components/AegisMap";
 import type { StatusType } from "@/lib/store";
 import { useOfflineMarkerSync } from "@/hooks/useOfflineMarkerSync";
 import { Compass } from "@/components/Compass";
+import AddressSearch, { type PickedPlace } from "@/components/AddressSearch";
 
 const markerIcons: Record<MarkerCategory, React.ElementType> = {
   meeting: MapPin,
@@ -66,6 +67,8 @@ export default function MapaPage() {
   const [newCategory, setNewCategory] = useState<MarkerCategory>("meeting");
   const [newLat, setNewLat] = useState("");
   const [newLng, setNewLng] = useState("");
+  const [place, setPlace] = useState<PickedPlace | null>(null);
+  const [useCoords, setUseCoords] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const [shareOpen, setShareOpen] = useState(false);
@@ -91,10 +94,18 @@ export default function MapaPage() {
   };
 
   const handleAdd = async () => {
-    const lat = parseFloat(newLat);
-    const lng = parseFloat(newLng);
-    if (!newName.trim() || isNaN(lat) || isNaN(lng)) {
-      toast({ title: "Missing info", description: "Name, latitude and longitude are required.", variant: "destructive" });
+    const lat = useCoords ? parseFloat(newLat.replace(",", ".")) : place?.lat ?? NaN;
+    const lng = useCoords ? parseFloat(newLng.replace(",", ".")) : place?.lng ?? NaN;
+    if (!newName.trim()) {
+      toast({ title: "Missing name", description: "Give the point a name.", variant: "destructive" });
+      return;
+    }
+    if (isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+      toast({
+        title: "Missing location",
+        description: useCoords ? "Enter a valid latitude and longitude." : "Search for an address and pick it from the list.",
+        variant: "destructive",
+      });
       return;
     }
     setSubmitting(true);
@@ -108,7 +119,10 @@ export default function MapaPage() {
     setNewName("");
     setNewLat("");
     setNewLng("");
+    setPlace(null);
+    setUseCoords(false);
     setShowAdd(false);
+    goToLocation(lat, lng);
   };
 
   const requestDelete = (e: React.MouseEvent, id: string, name: string) => {
@@ -346,8 +360,18 @@ export default function MapaPage() {
                     <option key={c} value={c}>{markerLabels[c]}</option>
                   ))}
                 </select>
-                <Input placeholder="Latitude" value={newLat} onChange={e => setNewLat(e.target.value)} className="bg-secondary" />
-                <Input placeholder="Longitude" value={newLng} onChange={e => setNewLng(e.target.value)} className="bg-secondary" />
+                {useCoords ? (
+                  <>
+                    <Input placeholder="Latitude (e.g. 40.41678)" inputMode="decimal" value={newLat} onChange={e => setNewLat(e.target.value)} className="bg-secondary" />
+                    <Input placeholder="Longitude (e.g. -3.70379)" inputMode="decimal" value={newLng} onChange={e => setNewLng(e.target.value)} className="bg-secondary" />
+                  </>
+                ) : (
+                  <AddressSearch value={place} onPick={setPlace} near={focusPoint} />
+                )}
+                <button type="button" onClick={() => setUseCoords(v => !v)} className="text-xs text-muted-foreground underline self-start">
+                  {useCoords ? "Search by address instead" : "Enter coordinates instead"}
+                </button>
+                <p className="text-xs text-muted-foreground">Tip: you can also press and hold on the map to drop a point.</p>
               </div>
               <div className="flex gap-2">
                 <Button onClick={handleAdd}  className="flex-1 font-bold" disabled={submitting}>

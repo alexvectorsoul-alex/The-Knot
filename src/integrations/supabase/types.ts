@@ -49,6 +49,10 @@ export type Database = {
           created_at: string
           id: string
           knot_id: string
+          kind: string | null
+          latitude: number | null
+          longitude: number | null
+          point_name: string | null
         }
         ComputedFields: never
         Insert: {
@@ -58,6 +62,10 @@ export type Database = {
           created_at?: string
           id?: string
           knot_id: string
+          kind?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          point_name?: string | null
         }
         Update: {
           action?: string
@@ -66,6 +74,10 @@ export type Database = {
           created_at?: string
           id?: string
           knot_id?: string
+          kind?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          point_name?: string | null
         }
         Relationships: [
           {

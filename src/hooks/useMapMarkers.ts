@@ -87,7 +87,11 @@ export function useMapMarkers() {
   useEffect(() => {
     const handler = () => fetchMarkers(false);
     window.addEventListener("knot-sync-complete", handler);
-    return () => window.removeEventListener("knot-sync-complete", handler);
+    window.addEventListener("knot-refresh", handler);
+    return () => {
+      window.removeEventListener("knot-sync-complete", handler);
+      window.removeEventListener("knot-refresh", handler);
+    };
   }, [fetchMarkers]);
 
   const addMarker = useCallback(async (marker: { name: string; category: MarkerCategory; latitude: number; longitude: number }) => {

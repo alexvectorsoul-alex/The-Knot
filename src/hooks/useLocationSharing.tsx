@@ -68,6 +68,8 @@ export function usePodLocations() {
 
   useEffect(() => {
     fetchLocations();
+    window.addEventListener("knot-refresh", fetchLocations);
+    return () => window.removeEventListener("knot-refresh", fetchLocations);
   }, [fetchLocations]);
 
   useEffect(() => {

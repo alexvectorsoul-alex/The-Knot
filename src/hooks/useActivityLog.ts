@@ -88,7 +88,11 @@ export function useActivityLog(limit = 10) {
   useEffect(() => {
     const handler = () => fetchEntries(false);
     window.addEventListener("knot-sync-complete", handler);
-    return () => window.removeEventListener("knot-sync-complete", handler);
+    window.addEventListener("knot-refresh", handler);
+    return () => {
+      window.removeEventListener("knot-sync-complete", handler);
+      window.removeEventListener("knot-refresh", handler);
+    };
   }, [fetchEntries]);
 
   return { entries, totalCount, hasMore: totalCount > limit, loading, isOffline, refetch: () => fetchEntries(true) };

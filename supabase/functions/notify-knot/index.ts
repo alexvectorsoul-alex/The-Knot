@@ -79,6 +79,7 @@ Deno.serve(async (req) => {
       await admin.from("activity_log").insert({
         knot_id: member.knot_id, actor_user_id: user_id, actor_name: member.display_name,
         action: `called everyone to meet at ${point.name}`,
+        kind: "reunite", point_name: point.name, latitude: point.latitude, longitude: point.longitude,
       });
 
       payload = JSON.stringify({

@@ -103,7 +103,11 @@ export function useMembers() {
   useEffect(() => {
     const handler = () => fetchMembers(false);
     window.addEventListener("knot-sync-complete", handler);
-    return () => window.removeEventListener("knot-sync-complete", handler);
+    window.addEventListener("knot-refresh", handler);
+    return () => {
+      window.removeEventListener("knot-sync-complete", handler);
+      window.removeEventListener("knot-refresh", handler);
+    };
   }, [fetchMembers]);
 
   const roster: MemberEntry[] = members.map((m) => ({

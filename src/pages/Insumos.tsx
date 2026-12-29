@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Package, Plus, Minus, Check, Trash2, Pencil, List, Users } from "lucide-react";
+import { Package, Plus, Minus, Check, Trash2, Pencil, List, Users, X } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,50 @@ function sliderColor(percent: number) {
   if (percent >= 50) return "bg-primary";
   if (percent >= LOW_STOCK_PERCENT) return "bg-warning";
   return "bg-critical";
+}
+
+/**
+ * The slider only previews the new amount. Nothing is saved until the person taps OK,
+ * so a stray swipe while scrolling can't change what the Knot sees.
+ */
+function ConfirmSlider({ item, onConfirm }: { item: Supply; onConfirm: (value: number) => void }) {
+  const [draft, setDraft] = useState<number | null>(null);
+  const pending = draft !== null && draft !== item.have;
+  const shown = draft ?? item.have;
+  const percent = item.need > 0 ? Math.round((shown / item.need) * 100) : 0;
+  return (
+    <div className="flex items-center gap-2 mt-2">
+      <Slider
+        value={[shown]}
+        max={item.need}
+        step={1}
+        onValueChange={([val]) => setDraft(val)}
+        className="py-1 flex-1"
+        rangeClassName={sliderColor(percent)}
+        aria-label={`How much ${item.name} you have`}
+      />
+      {pending && (
+        <div className="flex items-center gap-1 shrink-0">
+          <span className="text-[10px] font-mono text-muted-foreground w-8 text-right">{shown}</span>
+          <button
+            type="button"
+            onClick={() => setDraft(null)}
+            aria-label="Cancel change"
+            className="h-6 w-6 rounded bg-secondary flex items-center justify-center text-muted-foreground"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => { onConfirm(shown); setDraft(null); }}
+            className="h-6 px-2 rounded bg-primary text-black text-[11px] font-bold"
+          >
+            OK
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function Insumos() {
@@ -218,15 +262,8 @@ export default function Insumos() {
                 {supplyHolderId(item) !== item.user_id && <span className="truncate">· added by {nameOf(item.user_id)}</span>}
               </div>
 
-              {/* Slider replaces the old per-item progress bar, color reflects fill level */}
-              <Slider
-                value={[item.have]}
-                max={item.need}
-                step={1}
-                onValueChange={([val]) => setHave(item, val)}
-                className="py-1 mt-2"
-                rangeClassName={sliderColor(percent)}
-              />
+              {/* Slider previews the amount; the change is saved only after OK */}
+              <ConfirmSlider item={item} onConfirm={(val) => setHave(item, val)} />
 
               {isOut ? (
                 <span className="text-[10px] font-semibold text-critical">

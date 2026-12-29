@@ -1,3 +1,4 @@
+import { BrandLoading } from "@/components/BrandLoading";
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -21,11 +22,7 @@ export default function Auth() {
   const { toast } = useToast();
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-primary font-heading text-xl">THE_KNOT_</div>
-      </div>
-    );
+    return <BrandLoading />;
   }
 
   if (isAuthenticated) return <Navigate to="/" replace />;

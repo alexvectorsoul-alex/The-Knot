@@ -104,7 +104,11 @@ export function useSupplies() {
   useEffect(() => {
     const handler = () => fetchSupplies(false);
     window.addEventListener("knot-sync-complete", handler);
-    return () => window.removeEventListener("knot-sync-complete", handler);
+    window.addEventListener("knot-refresh", handler);
+    return () => {
+      window.removeEventListener("knot-sync-complete", handler);
+      window.removeEventListener("knot-refresh", handler);
+    };
   }, [fetchSupplies]);
 
   const flushHaveLog = useCallback(async (id: string) => {

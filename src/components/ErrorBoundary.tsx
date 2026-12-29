@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/BrandLoading";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -27,7 +28,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 p-6 text-center">
-        <div className="text-primary font-heading text-xl">THE_KNOT_</div>
+        <BrandMark pulse={false} />
         <p className="text-muted-foreground max-w-xs">
           Something went wrong. Your data is safe; reload the app to continue.
         </p>

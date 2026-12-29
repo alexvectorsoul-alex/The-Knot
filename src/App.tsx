@@ -1,3 +1,4 @@
+import { BrandLoading } from "@/components/BrandLoading";
 import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -31,11 +32,7 @@ function Gate({ children }: { children: React.ReactNode }) {
   const { isSetup, loading: userLoading } = useLocalUser();
 
   if (authLoading || userLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-pulse text-primary font-heading text-xl">THE_KNOT_</div>
-      </div>
-    );
+    return <BrandLoading />;
   }
 
   if (!isAuthenticated) return <Navigate to="/auth" replace />;
@@ -44,11 +41,7 @@ function Gate({ children }: { children: React.ReactNode }) {
 }
 
 function Loading() {
-  return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="animate-pulse text-primary font-heading text-xl">THE_KNOT_</div>
-    </div>
-  );
+  return <BrandLoading />;
 }
 
 function AnimatedRoutes() {
