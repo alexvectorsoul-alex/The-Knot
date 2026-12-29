@@ -127,8 +127,8 @@ export default function Grupo() {
       <Accordion type="single" collapsible defaultValue="members">
         <AccordionItem value="members" className="">
           <AccordionTrigger className="hover:no-underline">
-            <CardTitle className="text-base flex items-center gap-2">
-              <Users className="h-4 w-4 text-primary" />
+            <CardTitle className="text-base flex items-center gap-3 pl-4">
+              <Users className="h-5 w-5 text-primary" />
               KNOT MEMBERS ({roster.length})
             </CardTitle>
           </AccordionTrigger>
@@ -155,9 +155,10 @@ export default function Grupo() {
                       entry.status === "critical" ? "bg-critical animate-pulse-glow" : ""
                     )} />
 
-                    <CardContent className="flex items-center justify-between gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center">
-                        <User className="text-primary" />
+                    <CardContent className="flex items-center justify-between gap-3 px-4 py-6">
+                      {/* Icon and text line up with the section title's icon and its first letter */}
+                      <div className="flex w-5 shrink-0 items-center justify-center">
+                        <User className="h-5 w-5 text-primary" />
                       </div>
 
                       <div className="flex-1 min-w-0">
@@ -177,9 +178,9 @@ export default function Grupo() {
                         {hasValidLocation ? (
                           <button
                             onClick={(e) => goToLocation(e, entry.latitude!, entry.longitude!)}
-                            className="text-[11px] text-muted-foreground font-mono flex items-center gap-1 mt-0.5 hover:text-primary transition-colors"
+                            className="text-xs text-muted-foreground font-mono flex items-center gap-1 mt-0.5 hover:text-primary transition-colors"
                           >
-                            <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+                            <MapPin className="h-4 w-4 shrink-0 text-primary" />
                             {entry.latitude!.toFixed(4)}, {entry.longitude!.toFixed(4)}
                           </button>
                         ) : (
@@ -199,8 +200,8 @@ export default function Grupo() {
 
         <AccordionItem value="activity" >
           <AccordionTrigger className="hover:no-underline">
-            <CardTitle className="text-base flex items-center gap-2">
-              <ListChecks className="h-4 w-4 text-primary" />
+            <CardTitle className="text-base flex items-center gap-3 pl-4">
+              <ListChecks className="h-5 w-5 text-primary" />
               ACTIVITY FEED
             </CardTitle>
           </AccordionTrigger>
@@ -210,8 +211,8 @@ export default function Grupo() {
                 <p className="text-sm text-muted-foreground text-center py-2">No activity yet</p>
               )}
               {activity.map((item) => (
-                <div key={item.id} className="flex items-start gap-3 rounded-lg bg-secondary/50 px-3 py-2.5">
-                  <span className="mt-1 h-2 w-2 rounded-full shrink-0 bg-white/30" />
+                <div key={item.id} className="flex items-start gap-3 rounded-lg bg-secondary/50 px-4 py-2.5">
+                  <span className="w-5 shrink-0 flex justify-center pt-1.5"><span className="h-2 w-2 rounded-full bg-white/30" /></span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm">
                       <span className="font-semibold">{item.actor_name}</span>{" "}
