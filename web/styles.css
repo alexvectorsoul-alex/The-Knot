@@ -299,3 +299,17 @@ dialog.player button { position: absolute; top: -44px; right: 0; background: #ff
 footer .disclaimer { flex-basis: 100%; order: 10; margin: 8px 0 0; padding-top: 24px; border-top: 1px solid rgba(255, 251, 0, .25); font-size: 14px; line-height: 1.55; color: rgba(255, 251, 0, .85); max-width: 900px; }
 footer .disclaimer strong { color: var(--yellow); }
 @media (max-width: 1100px) and (min-width: 861px) { .hero .ctas { max-width: none; } }
+
+/* Section headers: same white-to-yellow light as the hero, spread wider */
+.banner.glow {
+  background:
+    radial-gradient(70% 120% at 100% 100%, rgba(255, 251, 0, .95), rgba(255, 251, 0, 0) 70%),
+    linear-gradient(100deg, #fff 0%, #fffde6 30%, #fff79a 65%, #fffb00 100%);
+}
+@media (max-width: 860px) {
+  .banner.glow {
+    background:
+      radial-gradient(120% 80% at 100% 100%, rgba(255, 251, 0, .95), rgba(255, 251, 0, 0) 70%),
+      linear-gradient(160deg, #fff 0%, #fffde6 35%, #fff79a 70%, #fffb00 100%);
+  }
+}
