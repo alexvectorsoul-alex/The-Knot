@@ -252,10 +252,10 @@ dialog.player button { position: absolute; top: -44px; right: 0; background: #ff
 .hero .mark { width: clamp(300px, 30vw, 440px); }
 .hero h1 { font-size: clamp(26px, 2.4vw, 36px); max-width: 15em; }
 .hero .lede { font-size: clamp(17px, 1.45vw, 21px); max-width: 23em; }
-.hero .mark, .hero h1, .hero .lede, .hero .ctas { max-width: min(42%, 460px); }
-.hero .mark { max-width: min(42%, 440px); }
+.hero .mark, .hero h1, .hero .lede, .hero .ctas { max-width: min(38%, 440px); }
+.hero .mark { max-width: min(38%, 420px); }
 .hero .siena {
-  position: absolute; right: -2%; bottom: 0; top: auto;
+  position: absolute; right: -5%; bottom: 0; top: auto;
   height: 96%; width: auto; max-width: 66%;
   object-fit: contain; object-position: right bottom;
 }
