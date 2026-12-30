@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useMapMarkers, type MarkerCategory } from "@/hooks/useMapMarkers";
 import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { usePodLocations } from "@/hooks/useLocationSharing";
 import { useLocalUser } from "@/hooks/useLocalUser";
 import { useToast } from "@/hooks/use-toast";
@@ -33,7 +34,7 @@ const markerColors: Record<MarkerCategory, string> = {
 
 const markerLabels: Record<MarkerCategory, string> = {
   meeting: "Meeting Point",
-  danger: "Danger Zone",
+  danger: "Risk Zone",
   resource: "Resource",
   shelter: "Shelter",
 };
@@ -184,16 +185,18 @@ export default function MapaPage() {
   return (
     <div className="flex flex-col gap-4">
 
-      {/* Live Pod Members */}
-      
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2">
-              <Users className="h-4 w-4 text-primary" />
-              MEMBERS ONLINE ({podMembers.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
+      {/* Knot members: folded by default so the map comes first */}
+      <Card>
+        <Accordion type="single" collapsible>
+          <AccordionItem value="members" className="border-0">
+            <AccordionTrigger className="hover:no-underline px-6">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Users className="h-4 w-4 text-primary" />
+                KNOT MEMBERS ({podMembers.length})
+              </CardTitle>
+            </AccordionTrigger>
+            <AccordionContent>
+          <div className="space-y-2 px-6 pb-2">
             {podMembers.map((member) => {
               const hasValidLocation = member.latitude && member.longitude && !(member.latitude === 0 && member.longitude === 0);
               return (
@@ -235,9 +238,11 @@ export default function MapaPage() {
                 </div>
               );
             })}
-          </CardContent>
-        </Card>
-      
+          </div>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      </Card>
 
       {/* Map Preview */}
       <AegisMap heightClass="h-60" focusPoint={focusPoint} />

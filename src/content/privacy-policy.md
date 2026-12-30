@@ -75,7 +75,7 @@ We do not sell your personal data, and we do not "share" it for cross-context be
 | Recipient | What and why | Your consent needed? |
 | --- | --- | --- |
 | Members of your Knot | Your display name, status, last shared location, supplies and map points | You control it in-app |
-| Service providers (processors) | Supabase (accounts and database, hosted in Ireland, EU), Vercel (hosting of the App), CARTO (map tiles: receives your IP address and the map area you view), Photon by komoot (address search: receives your IP address and the address you type, only when you search for a place), our email delivery provider (account and password emails) and, once paid plans launch, Stripe (payments), all under contracts that bind them to confidentiality and security | No (they act on our instructions) |
+| Service providers (processors) | Supabase (accounts and database, hosted in Ireland, EU), Vercel (hosting of the App), CARTO (map tiles: receives your IP address and the map area you view), Photon by komoot and the OpenStreetMap Foundation's Nominatim (address search: receive your IP address and the address you type, only when you search for a place), our email delivery provider (account and password emails) and, once paid plans launch, Stripe (payments), all under contracts that bind them to confidentiality and security | No (they act on our instructions) |
 | Affiliated companies of DBOND | Operation and support of the App under the same privacy standards | No |
 | Authorities and courts | When required by law or a valid legal request, or to protect rights and safety | No |
 | Buyer or successor | In a merger, acquisition or sale of assets, under this Policy | No; you will be notified |

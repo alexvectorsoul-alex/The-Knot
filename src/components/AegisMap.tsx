@@ -35,7 +35,7 @@ const markerColors: Record<string, string> = {
 
 const markerLabels: Record<MarkerCategory, string> = {
   meeting: "Meeting Point",
-  danger: "Danger Zone",
+  danger: "Risk Zone",
   resource: "Resource",
   shelter: "Shelter",
 };

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Package, Plus, Minus, Check, Trash2, Pencil, List, Users, X } from "lucide-react";
+import { Package, Plus, Minus, Check, Trash2, Pencil, List, Users, X, ChevronDown } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -189,10 +189,11 @@ export default function Insumos() {
             </button>
 
             <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-2">
+              {/* Name, amount and the − + delete buttons share the top line */}
+              <div className="flex items-center gap-2">
 
-                <div className="flex items-center gap-2">
-                  <span className={cn("text-sm font-heading font-semibold", item.acquired && "text-muted-foreground")}>
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <span className={cn("text-sm font-heading font-semibold line-clamp-2 break-words leading-tight", item.acquired && "text-muted-foreground")}>
                     {item.name}
                   </span>
                   <span className={cn(
@@ -203,7 +204,7 @@ export default function Insumos() {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-0.5 ">
+                <div className="flex items-center gap-0.5 shrink-0">
                   {editHaveId === item.id ? (
                     <input
                       type="number"
@@ -243,6 +244,18 @@ export default function Insumos() {
 
                   <span className="text-xs font-mono text-muted-foreground">{item.unit}</span>
                   <Pencil className="h-2.5 w-2.5 text-muted-foreground ml-0.5" />
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  <button onClick={() => decrement(item)} className="h-7 w-7 rounded bg-secondary flex items-center justify-center hover:bg-accent transition-colors">
+                    <Minus className="h-3.5 w-3.5" />
+                  </button>
+                  <button onClick={() => increment(item)} className="h-7 w-7 rounded bg-secondary flex items-center justify-center hover:bg-accent transition-colors">
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                  <button onClick={() => removeSupply(item.id)} className="h-7 w-7 rounded bg-secondary flex items-center justify-center hover:bg-critical/20 text-muted-foreground hover:text-critical transition-colors">
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               </div>
 
@@ -284,17 +297,6 @@ export default function Insumos() {
               )}
             </div>
 
-            <div className="flex items-center gap-1 shrink-0">
-              <button onClick={() => decrement(item)} className="h-7 w-7 rounded bg-secondary flex items-center justify-center hover:bg-accent transition-colors">
-                <Minus className="h-3.5 w-3.5" />
-              </button>
-              <button onClick={() => increment(item)} className="h-7 w-7 rounded bg-secondary flex items-center justify-center hover:bg-accent transition-colors">
-                <Plus className="h-3.5 w-3.5" />
-              </button>
-              <button onClick={() => removeSupply(item.id)} className="h-7 w-7 rounded bg-secondary flex items-center justify-center hover:bg-critical/20 text-muted-foreground hover:text-critical transition-colors">
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
-            </div>
           </div>
         </CardContent>
       </Card>
@@ -336,13 +338,26 @@ export default function Insumos() {
         ))}
       </div>
 
-      {/* Person Filter */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
-        {[{ id: "everyone", name: "Everyone" }, ...members.map(m => ({ id: m.user_id, name: m.display_name }))].map(p => (
-          <button key={p.id} onClick={() => setPerson(p.id)} className={cn("shrink-0 rounded-full text-xs font-semibold px-3 py-1.5 transition-all whitespace-nowrap", person === p.id ? "bg-primary text-black" : "bg-secondary/70")}>
-            {p.name}{p.id === authUser?.id ? " (you)" : ""}
-          </button>
-        ))}
+      {/* Person Filter: Everyone, or pick one person from the "Who" list */}
+      <div className="flex gap-1.5 items-center">
+        <button onClick={() => setPerson("everyone")} className={cn("shrink-0 rounded-full text-xs font-semibold px-3 py-1.5 transition-all", person === "everyone" ? "bg-primary text-black" : "bg-secondary/70")}>
+          Everyone
+        </button>
+        <label className={cn("relative shrink-0 rounded-full text-xs font-semibold pl-3 pr-2 py-1.5 transition-all flex items-center gap-1 max-w-[60%]", person !== "everyone" ? "bg-primary text-black" : "bg-secondary/70")}>
+          <span className="truncate">{person === "everyone" ? "Who" : `${nameOf(person)}${person === authUser?.id ? " (you)" : ""}`}</span>
+          <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+          <select
+            aria-label="Show supplies of one person"
+            value={person === "everyone" ? "" : person}
+            onChange={e => setPerson(e.target.value || "everyone")}
+            className="absolute inset-0 opacity-0 cursor-pointer"
+          >
+            <option value="">Who…</option>
+            {members.map(m => (
+              <option key={m.user_id} value={m.user_id}>{m.display_name}{m.user_id === authUser?.id ? " (you)" : ""}</option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {/* View toggle */}
